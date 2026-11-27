@@ -37,8 +37,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KAZICONNECT_KENYA_656DB }}
+          project_id: kaziconnect-kenya-656db
+      - name: Ensure short Firebase Hosting site exists
+        shell: bash
+        env:
+          FIREBASE_PROJECT_ID: kaziconnect-kenya-656db
+          FIREBASE_SITE_ID: kaziconnect-kenya
+        run: |
+          sites_json="$(npx --yes firebase-tools hosting:sites:list --project "$FIREBASE_PROJECT_ID" --json)"
+          site_exists="$(printf '%s' "$sites_json" | node -e '
+            const response = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const sites = response.result?.sites ?? response.sites;
+            if (!Array.isArray(sites)) {
+              throw new Error("Firebase CLI did not return a Hosting sites list.");
+            }
+            const siteName = `/sites/${process.env.FIREBASE_SITE_ID}`;
+            process.stdout.write(String(sites.some((site) => site.name?.endsWith(siteName))));
+          ')"
+          if [ "$site_exists" = "true" ]; then
+            echo "Hosting site $FIREBASE_SITE_ID already exists in $FIREBASE_PROJECT_ID."
+          else
+            npx --yes firebase-tools hosting:sites:create "$FIREBASE_SITE_ID" --project "$FIREBASE_PROJECT_ID" --non-interactive
+          fi
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KAZICONNECT_KENYA_656DB }}
           projectId: kaziconnect-kenya-656db
+          target: kaziconnect-kenya
           channelId: live

@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "kaziconnect-kenya-656db"
+  },
+  "targets": {
+    "kaziconnect-kenya-656db": {
+      "hosting": {
+        "kaziconnect-kenya": [
+          "kaziconnect-kenya"
+        ]
+      }
+    }
+  }
+}
