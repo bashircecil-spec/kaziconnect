@@ -46,7 +46,7 @@ Deploy scheduled Functions separately with `npm install --prefix functions` foll
 
 ### GitHub Actions for Hosting
 
-`.github/workflows/firebase-hosting.yml` runs the site and JavaScript checks, creates the additional Hosting site `kaziconnect-kenya` on the first deploy if it is available, then deploys the `main` branch to that site's live channel at `https://kaziconnect-kenya.web.app/`. The existing default Hosting site remains unchanged. Before it can deploy:
+`.github/workflows/firebase-hosting.yml` runs the site and JavaScript checks, then deploys the `main` branch to the live Firebase Hosting channel. Before it can deploy:
 
 1. Create a dedicated Google Cloud service account for project `kaziconnect-kenya-656db` with only the Firebase Hosting permissions needed to publish the site.
 2. Store its service-account JSON as the GitHub repository secret `FIREBASE_SERVICE_ACCOUNT_KAZICONNECT_KENYA_656DB` under **Settings → Secrets and variables → Actions**. Never commit the JSON key or paste it into source files.
