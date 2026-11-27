@@ -16,18 +16,37 @@
 .toolkit-grid form .button { width: 100%; margin-top: 12px; }
 .cv-preview { min-height: 400px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfa; overflow: hidden; }
 .preview-actions { height: 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 0 12px; }
+.preview-actions > div { display: flex; align-items: center; gap: 8px; }
 .preview-actions button { border: 0; background: transparent; color: var(--green-700); font-size: 11px; font-weight: 700; }
+.preview-feedback { min-height: 18px; margin: 8px 14px 0; color: var(--green-700); font-size: 11px; }
 .cv-preview pre { margin: 0; padding: 16px; white-space: pre-wrap; font-family: "DM Sans", sans-serif; font-size: 12px; line-height: 1.7; color: #536159; }
+.tool-intro { margin: -8px 0 18px; color: #65736d; font-size: 13px; line-height: 1.6; }
 .checklist { display: grid; gap: 8px; }
 .checklist label { min-height: 48px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; }
 .checklist input { accent-color: var(--green-700); }
 .check-progress { margin-top: 16px; color: #748078; font-size: 12px; }
 .check-progress div { height: 7px; margin-top: 8px; border-radius: 5px; background: #edf1ed; overflow: hidden; }
 .check-progress i { display: block; width: 0; height: 100%; background: var(--green-700); transition: width .2s; }
+.check-status { min-height: 18px; margin: 8px 0 0; color: #748078; font-size: 11px; }
+.interview-practice { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.interview-question-card, .interview-answer-card { border: 1px solid var(--line); border-radius: 9px; background: #fbfcfa; padding: 18px; }
+.interview-question-card label, .interview-answer-card label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 700; }
+.interview-question-card select, .interview-answer-card textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: white; padding: 10px; }
+.interview-question-card select { min-height: 42px; }
+.interview-question-card h3 { margin: 20px 0 8px; font-family: "Manrope", sans-serif; font-size: 17px; }
+.interview-question-card p, .interview-privacy { color: #65736d; font-size: 12px; line-height: 1.6; }
+.interview-question-card ul { padding-left: 20px; color: #65736d; font-size: 12px; line-height: 1.7; }
+.interview-answer-card textarea { resize: vertical; }
+.interview-privacy { margin: 9px 0; }
+.interview-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.interview-actions .button { min-height: 38px; padding: 0 12px; font-size: 11px; }
+.interview-answer-card > p[role="status"] { min-height: 18px; margin: 10px 0 0; color: var(--green-700); font-size: 12px; }
+.interview-saved-count { margin: 4px 0 0; color: #748078; font-size: 11px; }
 @media (max-width: 720px) {
   .toolkit-layout { grid-template-columns: 1fr; }
-  .toolkit-tabs { grid-template-columns: repeat(3, 1fr); }
+  .toolkit-tabs { grid-template-columns: repeat(2, 1fr); }
   .toolkit-tabs button { text-align: center; }
   .toolkit-grid { grid-template-columns: 1fr; }
+  .interview-practice { grid-template-columns: 1fr; }
   .toolkit-heading h1 { font-size: 30px; }
 }

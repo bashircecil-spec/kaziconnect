@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CV and cover-letter toolkit | KaziConnect Kenya</title>
+  <title>Career toolkit | KaziConnect Kenya</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
@@ -20,15 +20,16 @@
   </header>
   <main class="toolkit-page">
     <div class="container toolkit-heading">
-      <div><span class="section-kicker">Career tools</span><h1>CV and cover-letter toolkit</h1><p>Build a focused first draft, then review it carefully before submitting.</p></div>
+      <div><span class="section-kicker">Career tools</span><h1>CV, application and interview toolkit</h1><p>Build focused drafts, prepare your applications and practice interview answers.</p></div>
     </div>
     <div class="container toolkit-layout">
-      <aside class="toolkit-tabs" role="tablist">
-        <button class="active" type="button" data-tool="cv">CV builder</button>
-        <button type="button" data-tool="cover">Cover letter</button>
-        <button type="button" data-tool="check">Application checklist</button>
+      <aside class="toolkit-tabs" role="tablist" aria-label="Career tools">
+        <button class="active" type="button" role="tab" id="cvTab" aria-selected="true" aria-controls="cvTool" data-tool="cv">CV builder</button>
+        <button type="button" role="tab" id="coverTab" aria-selected="false" aria-controls="coverTool" data-tool="cover">Cover letter</button>
+        <button type="button" role="tab" id="checkTab" aria-selected="false" aria-controls="checkTool" data-tool="check">Application checklist</button>
+        <button type="button" role="tab" id="interviewTab" aria-selected="false" aria-controls="interviewTool" data-tool="interview">Interview practice</button>
       </aside>
-      <section class="toolkit-panel" id="cvTool">
+      <section class="toolkit-panel" id="cvTool" role="tabpanel" aria-labelledby="cvTab" tabindex="0">
         <h2>CV builder</h2>
         <div class="toolkit-grid">
           <form id="cvForm">
@@ -40,12 +41,16 @@
             <button class="button button-primary" type="submit">Generate draft</button>
           </form>
           <article class="cv-preview">
-            <div class="preview-actions"><strong>Draft preview</strong><button type="button" id="copyCv">Copy text</button></div>
+            <div class="preview-actions">
+              <strong>Draft preview</strong>
+              <div><button type="button" id="copyCv">Copy text</button><button type="button" id="downloadCv">Download .txt</button></div>
+            </div>
+            <p class="preview-feedback" id="cvFeedback" role="status" aria-live="polite"></p>
             <pre id="cvPreview">Complete the form to generate a CV draft.</pre>
           </article>
         </div>
       </section>
-      <section class="toolkit-panel" id="coverTool" hidden>
+      <section class="toolkit-panel" id="coverTool" role="tabpanel" aria-labelledby="coverTab" tabindex="0" hidden>
         <h2>Cover-letter builder</h2>
         <div class="toolkit-grid">
           <form id="coverForm">
@@ -56,20 +61,54 @@
             <label for="coverReason">Why this opportunity?</label><textarea id="coverReason" rows="4" maxlength="700"></textarea>
             <button class="button button-primary" type="submit">Generate letter</button>
           </form>
-          <article class="cv-preview"><div class="preview-actions"><strong>Draft preview</strong><button type="button" id="copyCover">Copy text</button></div><pre id="coverPreview">Complete the form to generate a cover-letter draft.</pre></article>
+          <article class="cv-preview">
+            <div class="preview-actions">
+              <strong>Draft preview</strong>
+              <div><button type="button" id="copyCover">Copy text</button><button type="button" id="downloadCover">Download .txt</button></div>
+            </div>
+            <p class="preview-feedback" id="coverFeedback" role="status" aria-live="polite"></p>
+            <pre id="coverPreview">Complete the form to generate a cover-letter draft.</pre>
+          </article>
         </div>
       </section>
-      <section class="toolkit-panel" id="checkTool" hidden>
+      <section class="toolkit-panel" id="checkTool" role="tabpanel" aria-labelledby="checkTab" tabindex="0" hidden>
         <h2>Application checklist</h2>
+        <p class="tool-intro">Review these points before submitting an application.</p>
         <div class="checklist" id="applicationChecklist">
-          <label><input type="checkbox"> Confirm the opportunity and organization details</label>
-          <label><input type="checkbox"> Tailor the CV to the role</label>
-          <label><input type="checkbox"> Tailor the cover letter</label>
-          <label><input type="checkbox"> Check spelling and contact details</label>
-          <label><input type="checkbox"> Verify the official application deadline</label>
-          <label><input type="checkbox"> Never submit payment or PIN information</label>
+          <label><input type="checkbox" data-check-id="verify-organization"> Confirm the opportunity and organization details</label>
+          <label><input type="checkbox" data-check-id="tailor-cv"> Tailor the CV to the role</label>
+          <label><input type="checkbox" data-check-id="tailor-letter"> Tailor the cover letter</label>
+          <label><input type="checkbox" data-check-id="proofread"> Check spelling and contact details</label>
+          <label><input type="checkbox" data-check-id="verify-deadline"> Verify the official application deadline</label>
+          <label><input type="checkbox" data-check-id="protect-information"> Never submit payment or PIN information</label>
         </div>
         <div class="check-progress"><span id="checkProgress">0 of 6 complete</span><div><i id="checkProgressBar"></i></div></div>
+        <p class="check-status" id="checkStatus" role="status" aria-live="polite">Checklist progress is saved on this device.</p>
+      </section>
+      <section class="toolkit-panel" id="interviewTool" role="tabpanel" aria-labelledby="interviewTab" tabindex="0" hidden>
+        <h2>Interview practice</h2>
+        <p class="tool-intro">Choose a question, draft an answer, and save practice notes on this device only.</p>
+        <div class="interview-practice">
+          <article class="interview-question-card">
+            <label for="interviewQuestion">Practice question</label>
+            <select id="interviewQuestion"></select>
+            <h3 id="interviewPrompt"></h3>
+            <p id="interviewGuidance"></p>
+            <strong>Answer tips</strong>
+            <ul id="interviewTips"></ul>
+          </article>
+          <div class="interview-answer-card">
+            <label for="interviewAnswer">Your answer</label>
+            <textarea id="interviewAnswer" rows="10" maxlength="2500" placeholder="Write a truthful example in your own words."></textarea>
+            <p class="interview-privacy">Saved answers stay in this browser on this device. Avoid entering passwords, PINs or other sensitive information.</p>
+            <div class="interview-actions">
+              <button class="button button-primary" type="button" id="saveInterviewAnswer">Save answer</button>
+              <button class="button button-outline" type="button" id="clearInterviewAnswers">Clear saved answers</button>
+            </div>
+            <p id="interviewStatus" role="status" aria-live="polite"></p>
+            <p id="interviewSavedCount" class="interview-saved-count"></p>
+          </div>
+        </div>
       </section>
     </div>
   </main>

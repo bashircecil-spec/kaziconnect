@@ -73,6 +73,7 @@
 .deadline-label { display: block; color: #87938d; font-size: 11px; margin-bottom: 5px; }
 .application-card > strong { display: block; color: #725b43; font-size: 16px; }
 .apply-button { width: 100%; display: grid; place-items: center; margin-top: 18px; text-align: center; }
+.track-application-button { width: 100%; display: grid; place-items: center; margin-top: 8px; text-align: center; }
 .save-detail-button { width: 100%; margin-top: 8px; border: 1px solid var(--line); background: white; color: var(--green-700); }
 .save-detail-button.saved { background: var(--green-100); }
 .summary-card { padding: 20px; }

@@ -26,10 +26,8 @@
 .application-info strong, .application-info span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .application-info strong { font-size: 13px; }
 .application-info span { color: #87938d; font-size: 11px; margin-top: 4px; }
-.application-status { justify-self: start; border-radius: 20px; background: #edf3f8; color: #55758c; padding: 6px 8px; font-size: 10px; font-weight: 800; }
-.application-status.interview { background: #fbf2df; color: #9a702f; }
-.application-status.offer { background: #e7f1ec; color: var(--green-700); }
-.application-status.rejected { background: #f7eae6; color: #9b5b49; }
+.application-status-select { width: 118px; min-height: 34px; border: 1px solid #e0e6e1; border-radius: 20px; background: #f8faf8; color: #55758c; padding: 0 8px; font-size: 10px; font-weight: 800; }
+.application-status-select:disabled { opacity: .65; }
 .application-date { color: #87938d; font-size: 11px; }
 .remove-application { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f2f4f2; color: #87938d; }
 .application-empty { padding: 60px 20px; text-align: center; color: #87938d; }
@@ -69,7 +67,8 @@
   .status-tabs { width: 100%; overflow-x: auto; }
   .status-tabs button { flex: 0 0 auto; }
   .dashboard-search { width: 100%; }
-  .application-row { grid-template-columns: 1fr 90px 30px; }
+  .application-row { grid-template-columns: minmax(0, 1fr) 100px 30px; gap: 8px; padding-inline: 10px; }
+  .application-status-select { width: 100px; }
   .application-date { display: none; }
   .alert-category-grid { grid-template-columns: 1fr 1fr; }
   .alert-actions { align-items: stretch; flex-direction: column; }

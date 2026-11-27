@@ -25,6 +25,7 @@ function renderUnavailable(message) {
   document.getElementById("detailsDescription").textContent = message;
   document.getElementById("detailsDeadline").textContent = "Not specified";
   document.getElementById("applyButton").hidden = true;
+  document.getElementById("trackApplication").hidden = true;
   document.getElementById("saveDetail").hidden = true;
 }
 
@@ -64,6 +65,13 @@ function renderDetails(opportunity) {
     <div><dt>Type</dt><dd>${escapeHtml(opportunity.type || "Not specified")}</dd></div>
     <div><dt>Source</dt><dd>${escapeHtml(opportunity.source || "Not specified")}</dd></div>
   `;
+  const trackParams = new URLSearchParams({
+    name: opportunity.title || "",
+    organization: opportunity.organization || ""
+  });
+  const trackButton = document.getElementById("trackApplication");
+  trackButton.href = `application-dashboard.html?${trackParams.toString()}`;
+  trackButton.hidden = false;
 
   const applyButton = document.getElementById("applyButton");
   if (opportunity.applyUrl && /^https?:\/\//i.test(opportunity.applyUrl)) {

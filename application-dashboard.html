@@ -54,7 +54,7 @@
           <button class="button button-primary" type="button" id="openApplicationModal">+ Add application</button>
         </div>
 
-        <p id="applicationStatus" role="status"></p>
+        <p id="applicationStatusNotice" role="status" aria-live="polite"></p>
         <div class="stat-grid" id="applicationStats"></div>
 
         <div class="dashboard-panel">
@@ -66,7 +66,7 @@
               <button type="button" data-status="Offer">Offer</button>
               <button type="button" data-status="Rejected">Rejected</button>
             </div>
-            <input class="dashboard-search" id="applicationSearch" type="search" placeholder="Search applications">
+            <input class="dashboard-search" id="applicationSearch" type="search" placeholder="Search applications" aria-label="Search applications">
           </div>
           <div class="application-list" id="applicationList" aria-live="polite"></div>
         </div>

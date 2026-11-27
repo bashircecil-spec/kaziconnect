@@ -46,7 +46,11 @@ function renderApplications() {
     ? filtered.map((item) => `
       <article class="application-row">
         <div class="application-info"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.organization)}</span></div>
-        <span class="application-status ${escapeHtml(item.status.toLowerCase())}">${escapeHtml(item.status)}</span>
+        <select class="application-status-select" data-update-status="${escapeHtml(item.id)}" aria-label="Update status for ${escapeHtml(item.name)}">
+          ${["Applied", "Interview", "Offer", "Rejected"].map((status) =>
+            `<option value="${status}"${item.status === status ? " selected" : ""}>${status}</option>`
+          ).join("")}
+        </select>
         <span class="application-date">${formatDate(item.date)}</span>
         <button class="remove-application" type="button" data-remove="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)}">×</button>
       </article>
@@ -55,9 +59,20 @@ function renderApplications() {
 
   document.querySelectorAll("[data-remove]").forEach((button) => {
     button.addEventListener("click", () => {
+      const application = applications.find((item) => item.id === button.dataset.remove);
+      if (!application || !window.confirm(`Remove "${application.name}" from your applications?`)) return;
       removeApplication(button.dataset.remove).catch((error) => {
         console.error("Could not remove application:", error);
-        document.getElementById("applicationFeedback").textContent = firebaseErrorMessage(error);
+        document.getElementById("applicationStatusNotice").textContent = firebaseErrorMessage(error);
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-update-status]").forEach((select) => {
+    select.addEventListener("change", () => {
+      updateApplicationStatus(select.dataset.updateStatus, select.value, select).catch((error) => {
+        console.error("Could not update application status:", error);
+        document.getElementById("applicationStatusNotice").textContent = firebaseErrorMessage(error);
       });
     });
   });
@@ -90,6 +105,31 @@ async function removeApplication(id) {
   applications = applications.filter((item) => item.id !== id);
   renderStats();
   renderApplications();
+  document.getElementById("applicationStatusNotice").textContent = "Application removed.";
+}
+
+async function updateApplicationStatus(id, status, select) {
+  const application = applications.find((item) => item.id === id);
+  if (!application) throw new Error("Application no longer appears in this list. Reload the page and try again.");
+  if (application.status === status) return;
+  const previousStatus = application.status;
+  select.disabled = true;
+  try {
+    await services.firestoreSdk.updateDoc(
+      services.firestoreSdk.doc(services.db, "applications", id),
+      { status, updatedAt: services.firestoreSdk.serverTimestamp() }
+    );
+    application.status = status;
+    renderStats();
+    renderApplications();
+    document.getElementById("applicationStatusNotice").textContent =
+      `Status updated to ${status} for ${application.name}.`;
+  } catch (error) {
+    select.value = previousStatus;
+    throw error;
+  } finally {
+    if (select.isConnected) select.disabled = false;
+  }
 }
 
 document.querySelectorAll("[data-status]").forEach((button) => {
@@ -104,10 +144,15 @@ document.querySelectorAll("[data-status]").forEach((button) => {
 document.getElementById("applicationSearch").addEventListener("input", renderApplications);
 
 const modal = document.getElementById("applicationModal");
-document.getElementById("openApplicationModal").addEventListener("click", () => {
+function openApplicationModal() {
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  document.getElementById("applicationDate").value = today;
   modal.hidden = false;
   document.getElementById("applicationName").focus();
-});
+}
+
+document.getElementById("openApplicationModal").addEventListener("click", openApplicationModal);
 document.getElementById("closeApplicationModal").addEventListener("click", () => { modal.hidden = true; });
 modal.addEventListener("click", (event) => {
   if (event.target === modal) modal.hidden = true;
@@ -144,6 +189,7 @@ document.getElementById("applicationForm").addEventListener("submit", async (eve
     event.currentTarget.reset();
     feedback.textContent = "Application saved to your Firebase account.";
     await loadApplications();
+    document.getElementById("applicationStatusNotice").textContent = "Application saved to your Firebase account.";
     setTimeout(() => { modal.hidden = true; }, 700);
   } catch (error) {
     console.error("Could not save application:", error);
@@ -158,11 +204,11 @@ document.addEventListener("keydown", (event) => {
 });
 
 async function start() {
-  const status = document.getElementById("applicationStatus");
+  const statusNotice = document.getElementById("applicationStatusNotice");
   try {
     const session = await getFirebaseSession();
     if (!session.configured) {
-      status.textContent = "Firebase is not configured. Personal application data is unavailable.";
+      statusNotice.textContent = "Firebase is not configured. Personal application data is unavailable.";
       document.getElementById("openApplicationModal").disabled = true;
       return;
     }
@@ -173,10 +219,19 @@ async function start() {
     services = session.services;
     user = session.user;
     await loadApplications();
-    status.textContent = "Applications are saved privately to your Firebase account.";
+    statusNotice.textContent = "Applications are saved privately to your Firebase account.";
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("name");
+    const organization = params.get("organization");
+    if (name || organization) {
+      document.getElementById("applicationName").value = name || "";
+      document.getElementById("applicationOrganization").value = organization || "";
+      openApplicationModal();
+      window.history.replaceState({}, "", window.location.pathname);
+    }
   } catch (error) {
     console.error("Could not load personal applications:", error);
-    status.textContent = firebaseErrorMessage(error);
+    statusNotice.textContent = firebaseErrorMessage(error);
     document.getElementById("openApplicationModal").disabled = true;
   }
 }

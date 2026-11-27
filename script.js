@@ -241,6 +241,7 @@ document.addEventListener("keydown", (event) => {
     document.getElementById("authModal").hidden = true;
     closeReportModal();
     closeReminderModal();
+    closeCareerGuide();
   }
 });
 
@@ -460,40 +461,211 @@ async function loadFirebaseData() {
 
 const careerResources = [
   {
+    id: "cv-writing",
     title: "Write a clear, effective CV",
     category: "CV & Applications",
     duration: "6 min read",
-    summary: "Structure your skills, experience and education to match Kenyan job applications."
+    summary: "Structure your skills, experience and education to match Kenyan job applications.",
+    sections: [
+      {
+        heading: "Start with a clear structure",
+        paragraphs: [
+          "Keep your CV easy to scan, usually one or two pages. Put your name and contact details at the top, followed by a short profile, relevant skills, experience, education and relevant training.",
+          "Use reverse chronological order so the most recent experience or education appears first. If you are new to work, include volunteering, attachments, projects, leadership and practical coursework."
+        ],
+        bullets: [
+          "Use a professional email address and a phone number you can access.",
+          "Use consistent headings, spacing and dates.",
+          "Include only contact details needed to reach you; never include passwords, PINs or account credentials."
+        ]
+      },
+      {
+        heading: "Show evidence, not just duties",
+        paragraphs: [
+          "For each role or project, explain what you did and what changed as a result. Add accurate numbers when you know them, such as customers supported, time saved or work completed."
+        ],
+        bullets: [
+          "Instead of “responsible for sales,” describe the products you promoted and the results you achieved.",
+          "Match genuine skills and experience to the requirements in the advert.",
+          "Do not invent qualifications, dates, references or achievements."
+        ]
+      },
+      {
+        heading: "Review before sending",
+        paragraphs: [
+          "Check spelling, phone number, email address and dates. Follow the employer’s requested file format and name the file clearly, for example Jane-Wanjiku-CV.pdf. Use the CV builder to create a first draft, then edit it for each role."
+        ],
+        bullets: []
+      }
+    ],
+    action: { label: "Open the CV builder", href: "cv-toolkit.html?tool=cv" }
   },
   {
+    id: "interview-preparation",
     title: "Prepare for a first job interview",
     category: "Interview",
     duration: "8 min read",
-    summary: "Practice common questions and present your strengths with specific examples."
+    summary: "Practice common questions and present your strengths with specific examples.",
+    sections: [
+      {
+        heading: "Prepare for the conversation",
+        paragraphs: [
+          "Read the job description and research the organization using its official website. Be ready to explain why the role interests you and how your real experience relates to its requirements."
+        ],
+        bullets: [
+          "Plan your route or test the video-call link and connection in advance.",
+          "Keep your CV, certificates and references ready if requested.",
+          "Prepare two or three thoughtful questions about the role and team."
+        ]
+      },
+      {
+        heading: "Use a specific example",
+        paragraphs: [
+          "For experience-based questions, use STAR: describe the Situation, your Task, the Action you took and the Result. A school project, attachment, community activity or personal project can be a good example if it is relevant and truthful."
+        ],
+        bullets: [
+          "Keep the context brief and focus on what you personally did.",
+          "Explain the result and what you learned.",
+          "Practice aloud, but avoid memorizing a script."
+        ]
+      },
+      {
+        heading: "Handle the practical details safely",
+        paragraphs: [
+          "Confirm the interview time, location and contact person through a trusted channel. A legitimate employer should not ask you to pay a fee to attend an interview or secure a job. Afterward, send a brief thank-you if you have a verified contact."
+        ],
+        bullets: []
+      }
+    ],
+    action: { label: "Start interview practice", href: "cv-toolkit.html?tool=interview" }
   },
   {
+    id: "recruitment-scams",
     title: "Spot recruitment scams",
     category: "Safety",
     duration: "5 min read",
-    summary: "Recognize payment requests, fake profiles and suspicious application instructions."
+    summary: "Recognize payment requests, fake profiles and suspicious application instructions.",
+    sections: [
+      {
+        heading: "Warning signs",
+        paragraphs: [
+          "Be cautious if a recruiter pressures you to act immediately, offers a guaranteed job without a credible process or communicates only through an unofficial account."
+        ],
+        bullets: [
+          "Requests for application, interview, training, medical or placement fees.",
+          "Requests for your mobile-money PIN, password, one-time code or bank login.",
+          "Links that imitate an organization’s name or ask for unnecessary identity documents."
+        ]
+      },
+      {
+        heading: "Verify before sharing information",
+        paragraphs: [
+          "Find the organization’s official website independently and compare the vacancy, contact details and application instructions. Contact the organization through a phone number or email listed on its official site, not only the details in a suspicious message.",
+          "If you already shared financial credentials, contact your bank or mobile-money provider immediately using its official support channel. Report suspicious listings to the platform."
+        ],
+        bullets: []
+      }
+    ],
+    action: { label: "Browse verified opportunities", href: "index.html#opportunities" }
   },
   {
+    id: "cover-letter",
     title: "Write an application cover letter",
     category: "CV & Applications",
     duration: "7 min read",
-    summary: "Use a simple, professional format that explains your fit for each opportunity."
+    summary: "Use a simple, professional format that explains your fit for each opportunity.",
+    sections: [
+      {
+        heading: "Make the purpose obvious",
+        paragraphs: [
+          "Address the letter to the named contact if the advert provides one. Otherwise, “Dear Hiring Team” is appropriate. State the role and organization in the opening, and keep the letter concise—usually three or four short paragraphs."
+        ],
+        bullets: [
+          "Use the same name and contact details as your CV.",
+          "Use a clear subject line when sending by email.",
+          "Follow any length or file-format instructions in the advert."
+        ]
+      },
+      {
+        heading: "Connect your evidence to the role",
+        paragraphs: [
+          "Choose one or two relevant strengths and support each with a genuine example. Explain why this particular role or organization interests you, rather than repeating your CV or using a generic letter."
+        ],
+        bullets: [
+          "Be specific about the skill and the situation where you used it.",
+          "Do not claim experience or qualifications you do not have.",
+          "Close politely and invite the employer to discuss your application."
+        ]
+      },
+      {
+        heading: "Proofread and send",
+        paragraphs: [
+          "Check the organization and role names carefully, then read the letter aloud. Save it as a PDF if requested and use a descriptive filename. The cover-letter builder can help you make a draft to personalize."
+        ],
+        bullets: []
+      }
+    ],
+    action: { label: "Open the cover-letter builder", href: "cv-toolkit.html?tool=cover" }
   },
   {
+    id: "salary-expectations",
     title: "Answer salary expectations",
     category: "Interview",
     duration: "4 min read",
-    summary: "Research compensation and give a confident, realistic response."
+    summary: "Research compensation and give a confident, realistic response.",
+    sections: [
+      {
+        heading: "Research before choosing a figure",
+        paragraphs: [
+          "Look for reliable, recent salary information for similar roles, experience levels and locations. Consider whether the advert describes gross or take-home pay, and whether it includes benefits, allowances or commission."
+        ],
+        bullets: [
+          "Use more than one credible source where possible.",
+          "Set a realistic range based on the role and your experience.",
+          "Do not rely on an unverified recruiter’s promise of unusually high pay."
+        ]
+      },
+      {
+        heading: "Answer clearly and stay open",
+        paragraphs: [
+          "You can give a researched range and explain that you are open to discussing the full responsibilities and compensation package. If the role has not been described clearly, ask for the employer’s budgeted range first."
+        ],
+        bullets: [
+          "Be truthful about your expectations.",
+          "Clarify benefits and working arrangements respectfully.",
+          "Never pay money to receive an offer or negotiate a salary."
+        ]
+      }
+    ],
+    action: { label: "Practice interview questions", href: "cv-toolkit.html?tool=interview" }
   },
   {
+    id: "verify-opportunity",
     title: "Verify an opportunity before applying",
     category: "Safety",
     duration: "5 min read",
-    summary: "Check the organization, official source, application link and published deadline."
+    summary: "Check the organization, official source, application link and published deadline.",
+    sections: [
+      {
+        heading: "Check the original source",
+        paragraphs: [
+          "Search for the vacancy on the employer’s official website or verified careers page. Compare the role title, location, requirements, deadline and contact details with the listing you received."
+        ],
+        bullets: [
+          "Check the spelling of the website domain before opening or submitting information.",
+          "If a listing links to another site, confirm that the employer identifies it as an authorized application provider.",
+          "Be cautious of requests for payment, PINs, passwords or unrelated personal documents."
+        ]
+      },
+      {
+        heading: "Keep a reliable record",
+        paragraphs: [
+          "Save the official advert link, deadline and the date you applied. If details conflict, contact the organization using contact information from its own website before sharing personal information."
+        ],
+        bullets: []
+      }
+    ],
+    action: { label: "Browse opportunities", href: "index.html#opportunities" }
   }
 ];
 
@@ -512,7 +684,7 @@ function renderCareerResources() {
       </div>
       <h3>${escapeHtml(resource.title)}</h3>
       <p>${escapeHtml(resource.summary)}</p>
-      <button type="button" data-resource="${escapeHtml(resource.title)}">Read guide <span>→</span></button>
+      <button type="button" data-resource="${escapeHtml(resource.id)}">Read guide <span>→</span></button>
     </article>
   `).join("");
 }
@@ -527,9 +699,70 @@ document.querySelectorAll("[data-resource-filter]").forEach((button) => {
 });
 
 document.addEventListener("click", (event) => {
-  const resourceButton = event.target.closest("[data-resource]");
+  const resourceButton = event.target instanceof Element
+    ? event.target.closest("[data-resource]")
+    : null;
   if (!resourceButton) return;
-  alert(`${resourceButton.dataset.resource}\n\nFull article content will be added in the next career-resource update.`);
+  openCareerGuide(resourceButton.dataset.resource, resourceButton);
+});
+
+const guideModal = document.getElementById("guideModal");
+const guideDialog = guideModal.querySelector(".guide-modal");
+let lastGuideTrigger = null;
+
+function openCareerGuide(id, trigger) {
+  const resource = careerResources.find((item) => item.id === id);
+  if (!resource) {
+    console.error(`Career guide not found: ${id}`);
+    return;
+  }
+
+  lastGuideTrigger = trigger;
+  document.getElementById("guideMeta").textContent = `${resource.category} · ${resource.duration}`;
+  document.getElementById("guideTitle").textContent = resource.title;
+  document.getElementById("guideContent").innerHTML = `
+    ${resource.sections.map((section) => `
+      <section>
+        <h3>${escapeHtml(section.heading)}</h3>
+        ${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+        ${section.bullets.length
+          ? `<ul>${section.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("")}</ul>`
+          : ""}
+      </section>
+    `).join("")}
+    <a class="button button-primary guide-action" href="${escapeHtml(resource.action.href)}">${escapeHtml(resource.action.label)}</a>
+  `;
+  guideModal.hidden = false;
+  document.getElementById("closeGuide").focus();
+}
+
+function closeCareerGuide() {
+  if (guideModal.hidden) return;
+  guideModal.hidden = true;
+  if (lastGuideTrigger?.isConnected) lastGuideTrigger.focus();
+}
+
+document.getElementById("closeGuide").addEventListener("click", closeCareerGuide);
+guideModal.addEventListener("click", (event) => {
+  if (event.target === guideModal) closeCareerGuide();
+});
+guideDialog.addEventListener("keydown", (event) => {
+  if (event.key !== "Tab") return;
+  const focusable = [...guideDialog.querySelectorAll('a[href], button:not([disabled])')];
+  if (!focusable.length) {
+    event.preventDefault();
+    guideDialog.focus();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 
 renderOpportunities();

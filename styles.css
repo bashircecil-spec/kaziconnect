@@ -215,6 +215,16 @@ footer { border-top: 1px solid #e9eeea; background: #fbfcfa; }
 .auth-modal input { width: 100%; height: 46px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; background: #f7f8f5; }
 .auth-submit { width: 100%; margin-top: 10px; }
 .auth-submit:disabled { background: #a4b3ab; cursor: not-allowed; }
+.guide-modal { width: min(760px, 100%); max-height: min(86vh, 900px); overflow-y: auto; }
+.guide-modal > .section-kicker { display: block; padding-right: 42px; }
+.guide-modal h2 { padding-right: 28px; }
+.guide-content { color: #536159; font-size: 13px; line-height: 1.7; }
+.guide-content section + section { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+.guide-content h3 { margin: 0 0 8px; color: var(--ink); font-family: "Manrope", sans-serif; font-size: 16px; }
+.guide-content p { margin: 8px 0; color: #65736d; font-size: 13px; }
+.guide-content ul { margin: 8px 0; padding-left: 22px; }
+.guide-content li + li { margin-top: 5px; }
+.guide-action { display: inline-flex; margin-top: 20px; }
 .report-icon { color: #9a6a1c; background: #fbf2df; }
 .report-modal form { margin-top: 10px; }
 .report-modal select,

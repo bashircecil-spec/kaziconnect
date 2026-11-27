@@ -217,7 +217,7 @@
           <div>
             <span>Featured guide</span>
             <h3>CV writing guide for Kenyan job seekers</h3>
-            <button type="button" class="text-button" data-resource="CV Writing Guide">Read the guide <span>→</span></button>
+            <button type="button" class="text-button" data-resource="cv-writing">Read the guide <span>→</span></button>
           </div>
         </aside>
       </div>
@@ -300,6 +300,15 @@
         <p class="report-feedback" id="reminderFeedback" aria-live="polite"></p>
         <button class="button button-primary report-submit" type="submit">Save reminder</button>
       </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="guideModal" hidden>
+    <section class="auth-modal guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" tabindex="-1">
+      <button class="modal-close" type="button" id="closeGuide" aria-label="Close guide">×</button>
+      <span class="section-kicker" id="guideMeta"></span>
+      <h2 id="guideTitle"></h2>
+      <div class="guide-content" id="guideContent"></div>
     </section>
   </div>
 
