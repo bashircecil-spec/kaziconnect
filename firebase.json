@@ -12,6 +12,7 @@
     }
   ],
   "hosting": {
+    "target": "kaziconnect-kenya-9d49c",
     "public": ".",
     "ignore": [
       "firebase.json",
