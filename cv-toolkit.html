@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV and cover-letter toolkit | KaziConnect Kenya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cv-toolkit.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg></span><span>KaziConnect <strong>Kenya</strong></span></a>
+      <nav class="desktop-nav"><a href="index.html#opportunities">Find opportunities</a><a class="active" href="cv-toolkit.html">CV toolkit</a><a href="application-dashboard.html">My dashboard</a></nav>
+      <div class="header-actions"><a class="button button-outline" href="index.html">Back home</a></div>
+    </div>
+  </header>
+  <main class="toolkit-page">
+    <div class="container toolkit-heading">
+      <div><span class="section-kicker">Career tools</span><h1>CV and cover-letter toolkit</h1><p>Build a focused first draft, then review it carefully before submitting.</p></div>
+    </div>
+    <div class="container toolkit-layout">
+      <aside class="toolkit-tabs" role="tablist">
+        <button class="active" type="button" data-tool="cv">CV builder</button>
+        <button type="button" data-tool="cover">Cover letter</button>
+        <button type="button" data-tool="check">Application checklist</button>
+      </aside>
+      <section class="toolkit-panel" id="cvTool">
+        <h2>CV builder</h2>
+        <div class="toolkit-grid">
+          <form id="cvForm">
+            <label for="cvName">Full name</label><input id="cvName" type="text" maxlength="100" placeholder="Jane Wanjiku">
+            <label for="cvTitle">Professional title</label><input id="cvTitle" type="text" maxlength="100" placeholder="Customer Service Graduate">
+            <label for="cvSummary">Professional summary</label><textarea id="cvSummary" rows="4" maxlength="700" placeholder="Two or three sentences about your strengths and goals"></textarea>
+            <label for="cvSkills">Key skills</label><textarea id="cvSkills" rows="3" maxlength="500" placeholder="Communication, Microsoft Excel, customer support"></textarea>
+            <label for="cvExperience">Experience and education</label><textarea id="cvExperience" rows="7" maxlength="1500" placeholder="Most recent role or study&#10;Achievement or responsibility&#10;Relevant course or qualification"></textarea>
+            <button class="button button-primary" type="submit">Generate draft</button>
+          </form>
+          <article class="cv-preview">
+            <div class="preview-actions"><strong>Draft preview</strong><button type="button" id="copyCv">Copy text</button></div>
+            <pre id="cvPreview">Complete the form to generate a CV draft.</pre>
+          </article>
+        </div>
+      </section>
+      <section class="toolkit-panel" id="coverTool" hidden>
+        <h2>Cover-letter builder</h2>
+        <div class="toolkit-grid">
+          <form id="coverForm">
+            <label for="coverName">Your name</label><input id="coverName" type="text" maxlength="100">
+            <label for="coverRole">Role or opportunity</label><input id="coverRole" type="text" maxlength="120">
+            <label for="coverOrganization">Organization</label><input id="coverOrganization" type="text" maxlength="120">
+            <label for="coverStrength">Your main strength</label><textarea id="coverStrength" rows="3" maxlength="500"></textarea>
+            <label for="coverReason">Why this opportunity?</label><textarea id="coverReason" rows="4" maxlength="700"></textarea>
+            <button class="button button-primary" type="submit">Generate letter</button>
+          </form>
+          <article class="cv-preview"><div class="preview-actions"><strong>Draft preview</strong><button type="button" id="copyCover">Copy text</button></div><pre id="coverPreview">Complete the form to generate a cover-letter draft.</pre></article>
+        </div>
+      </section>
+      <section class="toolkit-panel" id="checkTool" hidden>
+        <h2>Application checklist</h2>
+        <div class="checklist" id="applicationChecklist">
+          <label><input type="checkbox"> Confirm the opportunity and organization details</label>
+          <label><input type="checkbox"> Tailor the CV to the role</label>
+          <label><input type="checkbox"> Tailor the cover letter</label>
+          <label><input type="checkbox"> Check spelling and contact details</label>
+          <label><input type="checkbox"> Verify the official application deadline</label>
+          <label><input type="checkbox"> Never submit payment or PIN information</label>
+        </div>
+        <div class="check-progress"><span id="checkProgress">0 of 6 complete</span><div><i id="checkProgressBar"></i></div></div>
+      </section>
+    </div>
+  </main>
+  <script src="cv-toolkit.js"></script>
+</body>
+</html>

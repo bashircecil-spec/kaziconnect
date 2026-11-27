@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Submit an opportunity for review by KaziConnect Kenya.">
+  <title>Submit an opportunity | KaziConnect Kenya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="submit-opportunity.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="KaziConnect Kenya home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg>
+        </span>
+        <span>KaziConnect <strong>Kenya</strong></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="index.html#opportunities">Find opportunities</a>
+        <a href="index.html#categories">Categories</a>
+        <a href="index.html#resources">Career resources</a>
+      </nav>
+      <div class="header-actions">
+        <a class="button button-outline" href="index.html">Back home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="submission-page">
+    <div class="container submission-hero">
+      <div>
+        <span class="section-kicker">For employers and organizations</span>
+        <h1>Submit an opportunity</h1>
+        <p>Share a legitimate job, internship, scholarship, training or funding opportunity for review.</p>
+      </div>
+      <div class="submission-status">
+        <span>Submission status</span>
+        <strong>Manual review</strong>
+      </div>
+    </div>
+
+    <div class="container submission-layout">
+      <form class="submission-form" id="submissionForm" novalidate>
+        <section class="form-section">
+          <div class="form-heading">
+            <span>1</span>
+            <div><h2>Opportunity details</h2><p>Provide accurate information about the opportunity.</p></div>
+          </div>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label for="opportunityTitle">Opportunity title <b>*</b></label>
+              <input id="opportunityTitle" name="opportunityTitle" type="text" maxlength="120" required placeholder="e.g. Graduate Software Engineer">
+              <small class="field-error"></small>
+            </div>
+            <div class="field">
+              <label for="organizationName">Organization <b>*</b></label>
+              <input id="organizationName" name="organizationName" type="text" maxlength="120" required placeholder="Organization name">
+              <small class="field-error"></small>
+            </div>
+            <div class="field">
+              <label for="category">Category <b>*</b></label>
+              <select id="category" name="category" required>
+                <option value="">Select category</option>
+                <option>Jobs</option>
+                <option>Internships and attachments</option>
+                <option>Graduate programs</option>
+                <option>Remote work</option>
+                <option>Scholarships and education funding</option>
+                <option>Free courses and certifications</option>
+                <option>Youth programs</option>
+                <option>Grants and funding</option>
+                <option>Other opportunity</option>
+              </select>
+              <small class="field-error"></small>
+            </div>
+            <div class="field">
+              <label for="location">Location</label>
+              <input id="location" name="location" type="text" maxlength="120" placeholder="e.g. Nairobi or Remote">
+            </div>
+            <div class="field">
+              <label for="opportunityType">Opportunity type</label>
+              <select id="opportunityType" name="opportunityType">
+                <option value="">Not specified</option>
+                <option>Full-time</option>
+                <option>Part-time</option>
+                <option>Contract</option>
+                <option>Temporary</option>
+                <option>Internship</option>
+                <option>Attachment</option>
+                <option>Scholarship</option>
+                <option>Training</option>
+                <option>Grant</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="deadline">Application deadline</label>
+              <input id="deadline" name="deadline" type="date">
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="form-heading">
+            <span>2</span>
+            <div><h2>Description and requirements</h2><p>Do not invent details that are not published by the organization.</p></div>
+          </div>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label for="description">Opportunity description <b>*</b></label>
+              <textarea id="description" name="description" rows="6" maxlength="3000" required placeholder="Describe the opportunity, responsibilities or purpose..."></textarea>
+              <div class="field-meta"><small class="field-error"></small><span id="descriptionCount">0 / 3000</span></div>
+            </div>
+            <div class="field field-wide">
+              <label for="requirements">Requirements and eligibility</label>
+              <textarea id="requirements" name="requirements" rows="5" maxlength="2500" placeholder="List qualifications, experience or eligibility requirements, one per line..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="form-heading">
+            <span>3</span>
+            <div><h2>Official source</h2><p>Use a public, official URL whenever possible.</p></div>
+          </div>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label for="sourceUrl">Official opportunity or application URL <b>*</b></label>
+              <input id="sourceUrl" name="sourceUrl" type="url" required placeholder="https://organization.example/opportunity">
+              <small class="field-error"></small>
+            </div>
+            <div class="field">
+              <label for="contactEmail">Organization contact email</label>
+              <input id="contactEmail" name="contactEmail" type="email" maxlength="180" placeholder="careers@organization.com">
+            </div>
+            <div class="field">
+              <label for="submitterName">Your name</label>
+              <input id="submitterName" name="submitterName" type="text" maxlength="120" placeholder="Name">
+            </div>
+          </div>
+        </section>
+
+        <label class="confirmation-check">
+          <input id="confirmation" type="checkbox" required>
+          <span>I confirm this information is accurate and has been obtained from a legitimate source. I understand that the listing will require review before publication.</span>
+        </label>
+
+        <div class="form-actions">
+          <p id="submissionFeedback" aria-live="polite"></p>
+          <button class="button button-primary" type="submit">Submit for review</button>
+        </div>
+      </form>
+
+      <aside class="submission-guidance">
+        <div class="guidance-card">
+          <span class="guidance-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+          </span>
+          <h2>Submission guidance</h2>
+          <ul>
+            <li>Use an official organization domain where available.</li>
+            <li>Clearly distinguish paid and unpaid opportunities.</li>
+            <li>Never request application fees or mobile-money payments.</li>
+            <li>Review listings again before extending or closing deadlines.</li>
+          </ul>
+        </div>
+        <div class="guidance-card review-card">
+          <strong>What happens next?</strong>
+          <ol>
+            <li>The submission enters the review queue.</li>
+            <li>The source and application link are checked.</li>
+            <li>A reviewer verifies eligibility and details.</li>
+            <li>The opportunity is published or corrected.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg>
+        </span>
+        <span>KaziConnect <strong>Kenya</strong></span>
+      </a>
+      <p>Connecting Kenyans to Opportunities.</p>
+      <span>© 2026 KaziConnect Kenya</span>
+    </div>
+  </footer>
+
+  <script type="module" src="submit-opportunity.js"></script>
+</body>
+</html>

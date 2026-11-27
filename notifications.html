@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | KaziConnect Kenya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="notifications.css">
+</head>
+<body>
+  <header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg></span><span>KaziConnect <strong>Kenya</strong></span></a><nav class="desktop-nav"><a href="advanced-search.html">Search</a><a href="organizations.html">Organizations</a><a class="active" href="notifications.html">Notifications</a></nav></div></header>
+  <main class="dashboard-page">
+    <div class="container notifications-shell">
+      <div class="dashboard-heading"><div><span class="section-kicker">Updates</span><h1>Notifications</h1></div><button class="button button-outline" type="button" id="markAllRead">Mark all as read</button></div>
+      <p id="notificationStatus" role="status"></p>
+      <div class="dashboard-panel"><div class="panel-toolbar"><strong>Recent activity</strong><span id="unreadCount">0 unread</span></div><div class="notification-list" id="notificationList"></div></div>
+    </div>
+  </main>
+  <script type="module" src="notifications.js"></script>
+</body>
+</html>

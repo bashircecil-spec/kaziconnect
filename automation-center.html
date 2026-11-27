@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autonomous Opportunity Engine | KaziConnect Kenya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="automation-center.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg></span>
+        <span>KaziConnect <strong>Kenya</strong></span>
+      </a>
+      <nav class="desktop-nav">
+        <a href="admin-dashboard.html">Overview</a>
+        <a class="active" href="automation-center.html">Automation</a>
+        <a href="analytics.html">Analytics</a>
+      </nav>
+      <div class="header-actions"><span class="engine-status"><i></i> Engine paused</span></div>
+    </div>
+  </header>
+
+  <main class="dashboard-page">
+    <div class="container engine-shell">
+      <div class="dashboard-heading">
+        <div><span class="section-kicker">KaziConnect Autonomous Opportunity Engine</span><h1>Automation control center</h1></div>
+        <div class="engine-actions">
+          <button class="button button-outline" type="button" id="pauseEngine">Pause engine</button>
+          <button class="button button-primary" type="button" id="runDiscovery">Run source health check</button>
+        </div>
+      </div>
+
+      <p class="firebase-notice" id="firebaseNotice" role="status">Loading Firebase setup…</p>
+      <div class="stat-grid" id="engineStats"></div>
+
+      <section class="engine-section">
+        <div class="panel-toolbar">
+          <div><strong>Source Registry</strong><p>Approved monitoring sources</p></div>
+          <button class="button button-outline" type="button" id="addSource">+ Add source</button>
+        </div>
+        <div class="source-table" id="sourceTable"></div>
+      </section>
+
+      <div class="engine-grid">
+        <section class="engine-section">
+          <div class="panel-toolbar"><div><strong>Discovery pipeline</strong><p>Current implementation status</p></div></div>
+          <div class="pipeline-list" id="pipelineList"></div>
+        </section>
+
+        <section class="engine-section">
+          <div class="panel-toolbar"><div><strong>Job history</strong><p>Recent automation activity</p></div></div>
+          <div class="job-list" id="jobList"></div>
+        </section>
+      </div>
+
+      <div class="engine-grid">
+        <section class="engine-section review-section">
+          <div class="panel-toolbar"><div><strong>Publishing safeguards</strong><p>Automatic publishing is not enabled; all listings need review</p></div></div>
+          <div class="rule-list">
+            <label><span><b>Trusted sources</b><small>Official government, company and university sources</small></span><select id="trustedRule"><option>Auto-publish after quality checks</option><option>Require final review</option></select></label>
+            <label><span><b>Established third-party sources</b><small>Known job boards and opportunity websites</small></span><select id="thirdPartyRule"><option>Send to review queue</option><option>Auto-publish after quality checks</option></select></label>
+            <label><span><b>Unknown or suspicious sources</b><small>New and unverified submissions</small></span><select id="unknownRule"><option>Require administrator approval</option><option>Reject automatically</option></select></label>
+          </div>
+        </section>
+
+        <section class="engine-section">
+          <div class="panel-toolbar"><div><strong>Engine health</strong><p>Operational status</p></div></div>
+          <div class="health-list" id="healthList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="sourceModal" hidden>
+    <section class="auth-modal source-modal" role="dialog" aria-modal="true" aria-labelledby="sourceModalTitle">
+      <button class="modal-close" type="button" id="closeSourceModal" aria-label="Close">×</button>
+      <h2 id="sourceModalTitle">Add monitoring source</h2>
+      <p>Only add sources that permit automated, public access and align with their terms.</p>
+      <form id="sourceForm">
+        <label for="sourceName">Source name</label>
+        <input id="sourceName" type="text" required maxlength="100" placeholder="Organization or website name">
+        <label for="sourceUrl">RSS, API, or sitemap URL</label>
+        <input id="sourceUrl" type="url" required placeholder="https://example.org/jobs.xml">
+        <label for="sourceMethod">Access method</label>
+        <select id="sourceMethod"><option value="rss">RSS or public feed</option><option value="sitemap">Sitemap</option><option value="api">Public API</option></select>
+        <p class="report-feedback" id="sourceFeedback" aria-live="polite"></p>
+        <button class="button button-primary" type="submit">Save source</button>
+      </form>
+    </section>
+  </div>
+
+  <script type="module" src="automation-center.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(role) {
+      return signedIn() && request.auth.token.role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /opportunities/{opportunityId} {
+      allow read: if resource.data.listingStatus == 'active' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /profiles/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.role == 'user'
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'role', 'createdAt']);
+      allow update: if isOwner(userId)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /savedOpportunities/{documentId} {
+      allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['userId', 'opportunityId', 'createdAt']);
+      allow update: if false;
+    }
+
+    match /applications/{applicationId} {
+      allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'userId', 'opportunityId', 'opportunityName', 'organization',
+          'status', 'applicationDate', 'createdAt'
+        ]);
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'applicationDate', 'updatedAt']);
+    }
+
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly([
+          'reporterId', 'opportunityId', 'opportunityTitle', 'reason', 'details',
+          'status', 'createdAt'
+        ]);
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /employerSubmissions/{submissionId} {
+      allow create: if signedIn()
+        && hasRole('employer')
+        && request.resource.data.employerId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly([
+          'employerId', 'opportunityTitle', 'organizationName', 'category',
+          'location', 'opportunityType', 'deadline', 'description',
+          'requirements', 'sourceUrl', 'contactEmail', 'submitterName',
+          'status', 'createdAt'
+        ]);
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.employerId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    match /deadlineReminders/{reminderId} {
+      allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create, update: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'userId', 'opportunityId', 'opportunityTitle', 'deadline',
+          'daysBefore', 'createdAt'
+        ])
+        && request.resource.data.daysBefore is int
+        && request.resource.data.daysBefore >= 1
+        && request.resource.data.daysBefore <= 30;
+    }
+
+    match /alertPreferences/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'email', 'frequency', 'categories', 'updatedAt'
+        ])
+        && request.resource.data.email is string
+        && request.resource.data.frequency in ['daily', 'weekly', 'urgent']
+        && request.resource.data.categories is list;
+      allow delete: if false;
+    }
+
+    match /notifications/{userId}/items/{notificationId} {
+      allow read: if isOwner(userId);
+      allow update: if isOwner(userId)
+        && request.resource.data.read == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['read', 'readAt']);
+      allow create, delete: if false;
+    }
+
+    match /userProgress/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'plan', 'lastCheckIn', 'streak', 'updatedAt'
+        ])
+        && request.resource.data.streak is int
+        && request.resource.data.streak >= 0;
+      allow delete: if false;
+    }
+
+    match /sourceRegistry/{sourceId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /automationJobs/{jobId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /systemConfig/{configId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

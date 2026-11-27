@@ -1,0 +1,28 @@
+.launch-hero { min-height: 520px; display:flex; align-items:center; background:linear-gradient(135deg,#eef5ef,#f8faf6); }
+.launch-grid { display:grid; grid-template-columns:1.5fr .65fr; gap:70px; align-items:center; }
+.launch-grid h1 { max-width:720px; margin:14px 0 18px; font-family:"Manrope",sans-serif; font-size:58px; line-height:1.05; letter-spacing:-.05em; }
+.launch-grid p { max-width:580px; color:#65736d; font-size:18px; line-height:1.6; }
+.launch-grid .eyebrow i { width:8px;height:8px;border-radius:50%;background:#56a383;display:inline-block;margin-right:8px; }
+.launch-actions { display:flex; gap:10px; margin-top:24px; }
+.launch-secondary { border:1px solid #bdc9c2;background:white;color:var(--green-900); }
+.launch-grid aside { border:1px solid #dbe5df;border-radius:14px;background:white;padding:24px;box-shadow:var(--shadow); }
+.launch-grid aside strong { font-family:"Manrope",sans-serif;font-size:18px; }
+.launch-grid aside ul { margin:16px 0 0;padding-left:18px;color:#65736d;line-height:2;font-size:13px; }
+.launch-newsletter { padding:70px 0;background:white; }
+.newsletter-card { display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;border-radius:14px;background:var(--green-900);color:white;padding:34px; }
+.newsletter-card span { color:#bdd1c6;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:.08em; }
+.newsletter-card h2 { margin:8px 0; font-family:"Manrope",sans-serif;font-size:26px; }
+.newsletter-card p { margin:0;color:#c6d7ce;font-size:12px; }
+.newsletter-card form label { display:block;margin-bottom:7px;font-size:12px;font-weight:700; }
+.newsletter-card form div { display:grid;grid-template-columns:1fr auto;gap:8px; }
+.newsletter-card input { height:46px;border:0;border-radius:8px;padding:0 11px; }
+.newsletter-card form p { min-height:18px;margin-top:8px;color:#dbe8e1; }
+@media(max-width:720px) {
+  .launch-grid { grid-template-columns:1fr;gap:32px;padding:50px 0; }
+  .launch-grid h1 { font-size:40px; }
+  .launch-actions { flex-direction:column; }
+  .launch-actions .button { text-align:center; }
+  .launch-newsletter { padding:40px 0; }
+  .newsletter-card { grid-template-columns:1fr;padding:24px; }
+  .newsletter-card form div { grid-template-columns:1fr; }
+}

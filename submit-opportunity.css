@@ -1,0 +1,65 @@
+.submission-page { min-height: 700px; background: #f7f8f5; padding-bottom: 64px; }
+.submission-hero { min-height: 190px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+.submission-hero h1 { margin: 0; font-family: "Manrope", sans-serif; font-size: 42px; letter-spacing: -.04em; }
+.submission-hero p { max-width: 620px; margin: 10px 0 0; color: #65736d; line-height: 1.55; }
+.submission-status { min-width: 180px; border: 1px solid #dfe6e1; border-radius: 10px; background: white; padding: 14px 16px; display: flex; flex-direction: column; }
+.submission-status span { color: #87938d; font-size: 11px; }
+.submission-status strong { color: var(--green-700); margin-top: 4px; font-size: 13px; }
+.submission-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; align-items: start; }
+.submission-form { border: 1px solid #e1e7e2; border-radius: 12px; background: white; }
+.form-section { padding: 26px 28px; border-bottom: 1px solid #edf0ed; }
+.form-heading { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 20px; }
+.form-heading > span { width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--green-100); color: var(--green-700); font-size: 12px; font-weight: 800; }
+.form-heading h2 { margin: 2px 0 3px; font-family: "Manrope", sans-serif; font-size: 18px; }
+.form-heading p { margin: 0; color: #87938d; font-size: 12px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.field-wide { grid-column: 1 / -1; }
+.field label { display: block; margin-bottom: 7px; color: #405049; font-size: 12px; font-weight: 700; }
+.field label b { color: #a04d38; }
+.field input,
+.field select,
+.field textarea { width: 100%; border: 1px solid #dce4df; border-radius: 8px; background: #fbfcfa; color: var(--ink); outline: 0; transition: .15s ease; }
+.field input,
+.field select { height: 46px; padding: 0 11px; }
+.field textarea { resize: vertical; min-height: 100px; padding: 10px 11px; line-height: 1.55; }
+.field input:focus,
+.field select:focus,
+.field textarea:focus { border-color: #83a997; box-shadow: 0 0 0 3px #edf5f1; }
+.field.invalid input,
+.field.invalid select,
+.field.invalid textarea { border-color: #bc7461; }
+.field-error { display: block; min-height: 16px; margin-top: 4px; color: #a04d38; font-size: 11px; }
+.field-meta { display: flex; justify-content: space-between; }
+.field-meta span { color: #87938d; font-size: 11px; }
+.confirmation-check { display: flex; gap: 10px; margin: 22px 28px 0; color: #65736d; font-size: 12px; line-height: 1.55; cursor: pointer; }
+.confirmation-check input { width: 16px; height: 16px; flex: 0 0 auto; accent-color: var(--green-700); }
+.form-actions { min-height: 82px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 18px 28px 24px; }
+.form-actions p { min-height: 18px; margin: 0 auto 0 0; color: var(--green-700); font-size: 12px; }
+.submission-guidance { display: grid; gap: 14px; position: sticky; top: 96px; }
+.guidance-card { border: 1px solid #e1e7e2; border-radius: 12px; background: white; padding: 20px; }
+.guidance-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: var(--green-100); color: var(--green-700); }
+.guidance-icon svg { width: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.guidance-card h2 { margin: 14px 0 10px; font-family: "Manrope", sans-serif; font-size: 16px; }
+.guidance-card ul,
+.guidance-card ol { margin: 0; padding-left: 18px; color: #65736d; font-size: 12px; line-height: 1.7; }
+.guidance-card li + li { margin-top: 7px; }
+.review-card strong { font-size: 13px; }
+.review-card ol { margin-top: 9px; }
+
+@media (max-width: 900px) {
+  .submission-layout { grid-template-columns: 1fr 250px; }
+}
+@media (max-width: 720px) {
+  .submission-hero { min-height: 210px; align-items: flex-start; flex-direction: column; justify-content: center; }
+  .submission-hero h1 { font-size: 34px; }
+  .submission-status { width: 100%; }
+  .submission-layout { grid-template-columns: 1fr; }
+  .submission-guidance { position: static; order: -1; }
+  .form-section { padding: 22px 18px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .field-wide { grid-column: auto; }
+  .confirmation-check { margin-inline: 18px; }
+  .form-actions { align-items: stretch; flex-direction: column; padding-inline: 18px; }
+  .form-actions p { margin: 0; }
+  .form-actions .button { width: 100%; }
+}

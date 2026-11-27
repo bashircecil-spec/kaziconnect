@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kenya county opportunities | KaziConnect Kenya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="county-map.css">
+</head>
+<body>
+  <header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg></span><span>KaziConnect <strong>Kenya</strong></span></a><nav class="desktop-nav"><a class="active" href="county-map.html">Counties</a><a href="stories.html">Success stories</a><a href="calendar.html">Calendar</a></nav></div></header>
+  <main class="county-page">
+    <div class="container county-heading"><div><span class="section-kicker">Explore Kenya</span><h1>Opportunities by county</h1></div><select id="countySelect"><option value="">All counties</option></select></div>
+    <div class="container county-layout">
+      <section class="county-map" aria-label="Kenya county selector">
+        <div class="kenya-outline"><span class="county-dot" data-county="Nairobi" style="left:55%;top:58%">Nairobi</span><span class="county-dot" data-county="Mombasa" style="left:68%;top:81%">Mombasa</span><span class="county-dot" data-county="Nakuru" style="left:43%;top:51%">Nakuru</span><span class="county-dot" data-county="Kisumu" style="left:21%;top:55%">Kisumu</span><span class="county-dot" data-county="Kisii" style="left:30%;top:63%">Kisii</span><span class="county-dot" data-county="Uasin Gishu" style="left:38%;top:35%">Uasin Gishu</span><span class="county-dot" data-county="Turkana" style="left:31%;top:12%">Turkana</span><span class="county-dot" data-county="Kisii" style="left:30%;top:63%">Kisii</span></div>
+      </section>
+      <aside class="county-results"><span id="countyLabel">All counties</span><strong id="countyCount">248 opportunities</strong><div id="countyList"></div></aside>
+    </div>
+  </main>
+  <script src="county-map.js"></script>
+</body>
+</html>

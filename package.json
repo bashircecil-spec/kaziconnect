@@ -1,0 +1,13 @@
+{
+  "name": "kaziconnect-kenya",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "validate": "node scripts/validate-site.js",
+    "firebase:emulators": "npx firebase-tools emulators:start",
+    "deploy:hosting": "npx firebase-tools deploy --only hosting",
+    "deploy:rules": "npx firebase-tools deploy --only firestore:rules",
+    "deploy:functions": "npx firebase-tools deploy --only functions"
+  }
+}

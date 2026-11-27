@@ -1,0 +1,44 @@
+name: Validate and deploy Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run validate
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          for file in ./*.js; do
+            node --check "$file"
+          done
+          node --check functions/scripts/grant-admin.cjs
+          node --check functions/scripts/grant-employer.cjs
+
+  deploy:
+    if: ${{ vars.FIREBASE_HOSTING_ENABLED == 'true' }}
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KAZICONNECT_KENYA_656DB }}
+          projectId: kaziconnect-kenya-656db
+          channelId: live

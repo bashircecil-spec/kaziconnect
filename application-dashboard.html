@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application dashboard | KaziConnect Kenya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg></span>
+        <span>KaziConnect <strong>Kenya</strong></span>
+      </a>
+      <nav class="desktop-nav">
+        <a href="index.html#opportunities">Find opportunities</a>
+        <a href="alert-preferences.html">My alerts</a>
+        <a class="active" href="application-dashboard.html">My applications</a>
+      </nav>
+      <div class="header-actions"><a class="button button-outline" href="submit-opportunity.html">Submit opportunity</a></div>
+    </div>
+  </header>
+
+  <main class="dashboard-page">
+    <div class="container dashboard-shell">
+      <aside class="dashboard-sidebar">
+        <span class="dashboard-label">My KaziConnect</span>
+        <a class="dashboard-nav active" href="application-dashboard.html">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          Applications
+        </a>
+        <a class="dashboard-nav" href="alert-preferences.html">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>
+          Opportunity alerts
+        </a>
+        <a class="dashboard-nav" href="index.html">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          Find opportunities
+        </a>
+        <a class="dashboard-nav" href="admin-dashboard.html">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+          Admin workspace
+        </a>
+      </aside>
+
+      <section class="dashboard-content">
+        <div class="dashboard-heading">
+          <div><span class="section-kicker">Personal dashboard</span><h1>My applications</h1></div>
+          <button class="button button-primary" type="button" id="openApplicationModal">+ Add application</button>
+        </div>
+
+        <p id="applicationStatus" role="status"></p>
+        <div class="stat-grid" id="applicationStats"></div>
+
+        <div class="dashboard-panel">
+          <div class="panel-toolbar">
+            <div class="status-tabs" role="group" aria-label="Application status filters">
+              <button class="active" type="button" data-status="All">All</button>
+              <button type="button" data-status="Applied">Applied</button>
+              <button type="button" data-status="Interview">Interview</button>
+              <button type="button" data-status="Offer">Offer</button>
+              <button type="button" data-status="Rejected">Rejected</button>
+            </div>
+            <input class="dashboard-search" id="applicationSearch" type="search" placeholder="Search applications">
+          </div>
+          <div class="application-list" id="applicationList" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="applicationModal" hidden>
+    <section class="auth-modal application-modal" role="dialog" aria-modal="true" aria-labelledby="applicationModalTitle">
+      <button class="modal-close" type="button" id="closeApplicationModal" aria-label="Close">×</button>
+      <h2 id="applicationModalTitle">Add an application</h2>
+      <form id="applicationForm">
+        <label for="applicationName">Opportunity or role</label>
+        <input id="applicationName" type="text" required maxlength="120" placeholder="Role or opportunity name">
+        <label for="applicationOrganization">Organization</label>
+        <input id="applicationOrganization" type="text" required maxlength="120" placeholder="Organization name">
+        <div class="modal-form-grid">
+          <div><label for="applicationStatus">Status</label><select id="applicationStatus"><option>Applied</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></div>
+          <div><label for="applicationDate">Application date</label><input id="applicationDate" type="date" required></div>
+        </div>
+        <p class="report-feedback" id="applicationFeedback" aria-live="polite"></p>
+        <button class="button button-primary" type="submit">Save application</button>
+      </form>
+    </section>
+  </div>
+
+  <script type="module" src="application-dashboard.js"></script>
+</body>
+</html>

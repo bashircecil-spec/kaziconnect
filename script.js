@@ -1,0 +1,566 @@
+import { getFirebaseSession, firebaseErrorMessage, signInUrl } from "./firebase-session.js";
+import { opportunityCatalog } from "./opportunity-catalog.js";
+
+let opportunities = [...opportunityCatalog];
+
+const grid = document.getElementById("opportunityGrid");
+const emptyState = document.getElementById("emptyState");
+const dataNotice = document.getElementById("opportunityDataNotice");
+const searchForm = document.getElementById("searchForm");
+const searchInput = document.getElementById("searchInput");
+const locationSelect = document.getElementById("locationSelect");
+let activeFilter = "All";
+let showSavedOnly = false;
+
+const savedStorageKey = "kaziconnect_saved_opportunities";
+let savedOpportunityTitles = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(savedStorageKey) || "[]");
+  savedOpportunityTitles = Array.isArray(saved) ? saved : [];
+} catch (error) {
+  console.warn("Could not read locally saved opportunities:", error);
+}
+const reminderStorageKey = "kaziconnect_application_reminders";
+let savedReminders = [];
+try {
+  const reminders = JSON.parse(localStorage.getItem(reminderStorageKey) || "[]");
+  savedReminders = Array.isArray(reminders) ? reminders : [];
+} catch (error) {
+  console.warn("Could not read local deadline reminders:", error);
+}
+let firebaseServices = null;
+let currentUser = null;
+let savedOpportunityIds = new Set();
+let cloudReminders = new Set();
+let hasLiveListings = false;
+
+function opportunityId(opportunity) {
+  return opportunity.id || opportunity.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function isOpportunitySaved(opportunity) {
+  return currentUser && firebaseServices
+    ? savedOpportunityIds.has(opportunityId(opportunity))
+    : savedOpportunityTitles.includes(opportunity.title);
+}
+
+function escapeHtml(value) {
+  const element = document.createElement("span");
+  element.textContent = value;
+  return element.innerHTML;
+}
+
+function opportunityCard(opportunity) {
+  const isSaved = isOpportunitySaved(opportunity);
+  const id = opportunityId(opportunity);
+  const reminderIsSaved = cloudReminders.has(id) ||
+    savedReminders.some((reminder) => reminder.opportunity === opportunity.title);
+  return `
+    <article class="opportunity-card">
+      <div class="card-top">
+        <div class="organization">
+          <span class="organization-logo">${escapeHtml(opportunity.initials)}</span>
+          <div>
+            <strong>${escapeHtml(opportunity.organization)}</strong>
+            <span>${escapeHtml(opportunity.type)}</span>
+          </div>
+        </div>
+        <span class="verified" title="Check the official source before applying">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+        </span>
+      </div>
+      <h3>${escapeHtml(opportunity.title)}</h3>
+      <div class="meta-row">
+        <span>
+          <svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>
+          ${escapeHtml(opportunity.location)}
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          ${escapeHtml(opportunity.category)}
+        </span>
+      </div>
+      <div class="card-footer">
+        <span class="deadline"><strong>${escapeHtml(opportunity.deadline)}</strong></span>
+        <a class="opportunity-link" href="opportunity.html?id=${encodeURIComponent(id)}&title=${encodeURIComponent(opportunity.title)}" aria-label="View ${escapeHtml(opportunity.title)}">View details →</a>
+        <button class="reminder-button${reminderIsSaved ? " active" : ""}" type="button" data-reminder="${escapeHtml(opportunity.title)}" data-opportunity-id="${escapeHtml(id)}" data-deadline="${escapeHtml(opportunity.deadline)}">${reminderIsSaved ? "Reminder set" : "Remind me"}</button>
+        <button class="report-button" type="button" data-report="${escapeHtml(opportunity.title)}" data-opportunity-id="${escapeHtml(id)}">Report</button>
+        <button class="save-opportunity${isSaved ? " saved" : ""}" type="button" data-save="${escapeHtml(opportunity.title)}" aria-label="${isSaved ? "Remove" : "Save"} ${escapeHtml(opportunity.title)}" aria-pressed="${isSaved}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function renderOpportunities() {
+  const keyword = searchInput.value.trim().toLowerCase();
+  const location = locationSelect.value.toLowerCase();
+
+  const filtered = opportunities.filter((item) => {
+    const matchesFilter = activeFilter === "All" || item.category === activeFilter;
+    const matchesSaved = !showSavedOnly || isOpportunitySaved(item);
+    const searchable = `${item.title} ${item.organization} ${item.category} ${item.location} ${item.type}`.toLowerCase();
+    const matchesKeyword = !keyword || searchable.includes(keyword);
+    const matchesLocation = !location || item.location.toLowerCase().includes(location) ||
+      (location === "remote" && item.category === "Remote");
+    return matchesFilter && matchesSaved && matchesKeyword && matchesLocation;
+  });
+
+  grid.innerHTML = filtered.map(opportunityCard).join("");
+  emptyState.hidden = filtered.length !== 0;
+  grid.hidden = filtered.length === 0;
+
+  if (showSavedOnly && filtered.length === 0) {
+    emptyState.querySelector("strong").textContent = "No saved opportunities yet";
+    emptyState.querySelector("p").textContent = "Use the bookmark button on an opportunity to save it.";
+  } else {
+    emptyState.querySelector("strong").textContent = "No opportunities found";
+    emptyState.querySelector("p").textContent = "Try a different keyword or location.";
+  }
+
+  document.querySelectorAll("[data-save]").forEach((button) => {
+    button.addEventListener("click", () => {
+      toggleSavedOpportunity(button.dataset.save).catch((error) => {
+        console.error("Could not update saved opportunity:", error);
+        dataNotice.textContent = firebaseErrorMessage(error);
+      });
+    });
+  });
+
+  document.getElementById("savedCount").textContent = currentUser
+    ? savedOpportunityIds.size
+    : savedOpportunityTitles.length;
+  document.querySelectorAll("[data-category-count]").forEach((counter) => {
+    const category = counter.dataset.categoryCount;
+    const count = hasLiveListings
+      ? opportunities.filter((item) => item.category === category).length
+      : 0;
+    counter.textContent = `${count} listing${count === 1 ? "" : "s"}`;
+  });
+}
+
+async function toggleSavedOpportunity(title) {
+  const opportunity = opportunities.find((item) => item.title === title);
+  if (!opportunity) return;
+
+  if (currentUser && firebaseServices) {
+    const { db, firestoreSdk } = firebaseServices;
+    const id = opportunityId(opportunity);
+    const reference = firestoreSdk.doc(db, "savedOpportunities", `${currentUser.uid}_${id}`);
+    if (savedOpportunityIds.has(id)) {
+      await firestoreSdk.deleteDoc(reference);
+      savedOpportunityIds.delete(id);
+    } else {
+      await firestoreSdk.setDoc(reference, {
+        userId: currentUser.uid,
+        opportunityId: id,
+        createdAt: firestoreSdk.serverTimestamp()
+      });
+      savedOpportunityIds.add(id);
+    }
+    renderOpportunities();
+    return;
+  }
+
+  if (savedOpportunityTitles.includes(title)) {
+    savedOpportunityTitles = savedOpportunityTitles.filter((savedTitle) => savedTitle !== title);
+  } else {
+    savedOpportunityTitles.push(title);
+  }
+  localStorage.setItem(savedStorageKey, JSON.stringify(savedOpportunityTitles));
+  if (firebaseServices?.configured) {
+    dataNotice.textContent = "Saved on this device only. Sign in to sync saved opportunities with Firebase.";
+  }
+  renderOpportunities();
+}
+
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  renderOpportunities();
+  document.getElementById("opportunities").scrollIntoView({ behavior: "smooth" });
+});
+
+document.querySelectorAll("[data-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach((tab) => tab.classList.remove("active"));
+    button.classList.add("active");
+    renderOpportunities();
+  });
+});
+
+document.querySelectorAll("[data-category]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const category = button.dataset.category;
+    const matchingTab = [...document.querySelectorAll("[data-filter]")]
+      .find((tab) => tab.dataset.filter === category);
+    if (matchingTab) matchingTab.click();
+    document.getElementById("opportunities").scrollIntoView({ behavior: "smooth" });
+  });
+});
+
+document.querySelectorAll("[data-search]").forEach((button) => {
+  button.addEventListener("click", () => {
+    searchInput.value = button.dataset.search;
+    renderOpportunities();
+    document.getElementById("opportunities").scrollIntoView({ behavior: "smooth" });
+  });
+});
+
+const menuButton = document.getElementById("menuButton");
+const mobileNav = document.getElementById("mobileNav");
+menuButton.addEventListener("click", () => {
+  const isOpen = mobileNav.classList.toggle("open");
+  menuButton.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.getElementById("headerSearch").addEventListener("click", () => {
+  searchInput.focus();
+  document.querySelector(".hero").scrollIntoView({ behavior: "smooth" });
+});
+
+document.querySelectorAll("[data-open-auth]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.getElementById("authModal").hidden = false;
+  });
+});
+
+document.getElementById("closeAuth").addEventListener("click", () => {
+  document.getElementById("authModal").hidden = true;
+});
+
+document.getElementById("authModal").addEventListener("click", (event) => {
+  if (event.target.id === "authModal") {
+    event.target.hidden = true;
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    document.getElementById("authModal").hidden = true;
+    closeReportModal();
+    closeReminderModal();
+  }
+});
+
+document.getElementById("savedButton").addEventListener("click", () => {
+  showSavedOnly = !showSavedOnly;
+  document.getElementById("savedButton").classList.toggle("active", showSavedOnly);
+  renderOpportunities();
+  document.getElementById("opportunities").scrollIntoView({ behavior: "smooth" });
+});
+
+const reportStorageKey = "kaziconnect_opportunity_reports";
+let activeReportTitle = "";
+let activeReportId = "";
+let activeReminderTitle = "";
+let activeReminderId = "";
+
+function closeReportModal() {
+  document.getElementById("reportModal").hidden = true;
+  document.getElementById("reportFeedback").textContent = "";
+  document.getElementById("reportForm").reset();
+}
+
+document.addEventListener("click", (event) => {
+  const reportButton = event.target.closest("[data-report]");
+  if (!reportButton) return;
+  activeReportTitle = reportButton.dataset.report;
+  activeReportId = reportButton.dataset.opportunityId;
+  document.getElementById("reportListingName").textContent =
+    `Reporting: ${activeReportTitle}. Tell us what looks suspicious. Never include passwords or mobile-money PINs.`;
+  document.getElementById("reportModal").hidden = false;
+  document.getElementById("reportReason").focus();
+});
+
+document.getElementById("closeReport").addEventListener("click", closeReportModal);
+
+document.getElementById("reportModal").addEventListener("click", (event) => {
+  if (event.target.id === "reportModal") closeReportModal();
+});
+
+document.getElementById("reportForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const reason = document.getElementById("reportReason").value;
+  const details = document.getElementById("reportDetails").value.trim();
+
+  if (!reason) {
+    document.getElementById("reportFeedback").textContent = "Please select a reason.";
+    return;
+  }
+
+  const feedback = document.getElementById("reportFeedback");
+  if (firebaseServices?.configured) {
+    if (!currentUser) {
+      window.location.href = signInUrl();
+      return;
+    }
+
+    try {
+      await firebaseServices.firestoreSdk.addDoc(
+        firebaseServices.firestoreSdk.collection(firebaseServices.db, "reports"),
+        {
+          reporterId: currentUser.uid,
+          opportunityId: activeReportId,
+          opportunityTitle: activeReportTitle,
+          reason,
+          details,
+          status: "pending",
+          createdAt: firebaseServices.firestoreSdk.serverTimestamp()
+        }
+      );
+      feedback.textContent = "Report sent for safety review. Thank you for helping protect the community.";
+      setTimeout(closeReportModal, 1600);
+    } catch (error) {
+      console.error("Could not submit opportunity report:", error);
+      feedback.textContent = firebaseErrorMessage(error);
+    }
+    return;
+  }
+
+  let reports = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(reportStorageKey) || "[]");
+    reports = Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    console.warn("Could not read local safety reports:", error);
+  }
+  reports.push({ opportunity: activeReportTitle, reason, details, reportedAt: new Date().toISOString() });
+  localStorage.setItem(reportStorageKey, JSON.stringify(reports));
+  feedback.textContent = "Report saved on this device. Configure Firebase to send it for review.";
+  setTimeout(closeReportModal, 1600);
+});
+
+function closeReminderModal() {
+  document.getElementById("reminderModal").hidden = true;
+  document.getElementById("reminderFeedback").textContent = "";
+  document.getElementById("reminderForm").reset();
+}
+
+document.addEventListener("click", (event) => {
+  const reminderButton = event.target.closest("[data-reminder]");
+  if (!reminderButton) return;
+  activeReminderTitle = reminderButton.dataset.reminder;
+  activeReminderId = reminderButton.dataset.opportunityId;
+  document.getElementById("reminderListingName").textContent =
+    `${activeReminderTitle} — ${reminderButton.dataset.deadline}`;
+  document.getElementById("reminderModal").hidden = false;
+  document.getElementById("reminderTiming").focus();
+});
+
+document.getElementById("closeReminder").addEventListener("click", closeReminderModal);
+
+document.getElementById("reminderModal").addEventListener("click", (event) => {
+  if (event.target.id === "reminderModal") closeReminderModal();
+});
+
+document.getElementById("reminderForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const daysBefore = Number(document.getElementById("reminderTiming").value);
+
+  if (firebaseServices?.configured) {
+    if (!currentUser) {
+      window.location.href = signInUrl();
+      return;
+    }
+
+    try {
+      const selectedOpportunity = opportunities.find((item) => opportunityId(item) === activeReminderId);
+      await firebaseServices.firestoreSdk.setDoc(
+        firebaseServices.firestoreSdk.doc(
+          firebaseServices.db,
+          "deadlineReminders",
+          `${currentUser.uid}_${activeReminderId}`
+        ),
+        {
+          userId: currentUser.uid,
+          opportunityId: activeReminderId,
+          opportunityTitle: activeReminderTitle,
+          deadline: selectedOpportunity?.deadline || "",
+          daysBefore,
+          createdAt: firebaseServices.firestoreSdk.serverTimestamp()
+        }
+      );
+      cloudReminders.add(activeReminderId);
+      document.getElementById("reminderFeedback").textContent =
+        `Reminder preference saved to your Firebase account: ${daysBefore} day${daysBefore === 1 ? "" : "s"} before the deadline.`;
+      renderOpportunities();
+      setTimeout(closeReminderModal, 1600);
+    } catch (error) {
+      console.error("Could not save deadline reminder:", error);
+      document.getElementById("reminderFeedback").textContent = firebaseErrorMessage(error);
+    }
+    return;
+  }
+
+  savedReminders = savedReminders.filter((reminder) => reminder.opportunity !== activeReminderTitle);
+  savedReminders.push({
+    opportunity: activeReminderTitle,
+    daysBefore,
+    createdAt: new Date().toISOString()
+  });
+  localStorage.setItem(reminderStorageKey, JSON.stringify(savedReminders));
+
+  document.getElementById("reminderFeedback").textContent =
+    `Reminder preference saved: ${daysBefore} day${daysBefore === 1 ? "" : "s"} before the deadline.`;
+  renderOpportunities();
+  setTimeout(closeReminderModal, 1600);
+});
+
+async function loadFirebaseData() {
+  const session = await getFirebaseSession();
+  if (!session.configured) {
+    dataNotice.textContent = "Preview listings are shown. Configure Firebase to load live opportunities.";
+    renderOpportunities();
+    return;
+  }
+
+  firebaseServices = session.services;
+  currentUser = session.user;
+  const { db, firestoreSdk } = firebaseServices;
+
+  try {
+    const listings = await firestoreSdk.getDocs(firestoreSdk.query(
+      firestoreSdk.collection(db, "opportunities"),
+      firestoreSdk.where("listingStatus", "==", "active")
+    ));
+    if (listings.size) {
+      opportunities = listings.docs.map((snapshot) => ({ id: snapshot.id, ...snapshot.data() }));
+      hasLiveListings = true;
+      dataNotice.textContent = "Live opportunities loaded from Firebase.";
+    } else {
+      hasLiveListings = false;
+      opportunities = [...opportunityCatalog];
+      dataNotice.textContent = "No published opportunities yet. Preview listings are shown until an administrator publishes verified listings.";
+    }
+
+    if (currentUser) {
+      const saved = await firestoreSdk.getDocs(firestoreSdk.query(
+        firestoreSdk.collection(db, "savedOpportunities"),
+        firestoreSdk.where("userId", "==", currentUser.uid)
+      ));
+      savedOpportunityIds = new Set(saved.docs.map((snapshot) => snapshot.data().opportunityId));
+
+      const reminders = await firestoreSdk.getDocs(firestoreSdk.query(
+        firestoreSdk.collection(db, "deadlineReminders"),
+        firestoreSdk.where("userId", "==", currentUser.uid)
+      ));
+      cloudReminders = new Set(reminders.docs.map((snapshot) => snapshot.data().opportunityId));
+    }
+  } catch (error) {
+    console.error("Could not load Firebase opportunities or personal data:", error);
+    dataNotice.textContent = `${firebaseErrorMessage(error)} Preview listings are shown where available.`;
+  }
+
+  const liveCount = document.getElementById("liveCount");
+  if (liveCount) liveCount.textContent = String(hasLiveListings ? opportunities.length : 0);
+  renderOpportunities();
+}
+
+const careerResources = [
+  {
+    title: "Write a clear, effective CV",
+    category: "CV & Applications",
+    duration: "6 min read",
+    summary: "Structure your skills, experience and education to match Kenyan job applications."
+  },
+  {
+    title: "Prepare for a first job interview",
+    category: "Interview",
+    duration: "8 min read",
+    summary: "Practice common questions and present your strengths with specific examples."
+  },
+  {
+    title: "Spot recruitment scams",
+    category: "Safety",
+    duration: "5 min read",
+    summary: "Recognize payment requests, fake profiles and suspicious application instructions."
+  },
+  {
+    title: "Write an application cover letter",
+    category: "CV & Applications",
+    duration: "7 min read",
+    summary: "Use a simple, professional format that explains your fit for each opportunity."
+  },
+  {
+    title: "Answer salary expectations",
+    category: "Interview",
+    duration: "4 min read",
+    summary: "Research compensation and give a confident, realistic response."
+  },
+  {
+    title: "Verify an opportunity before applying",
+    category: "Safety",
+    duration: "5 min read",
+    summary: "Check the organization, official source, application link and published deadline."
+  }
+];
+
+let activeResourceFilter = "All";
+
+function renderCareerResources() {
+  const resources = careerResources.filter((resource) =>
+    activeResourceFilter === "All" || resource.category === activeResourceFilter
+  );
+
+  document.getElementById("resourceGrid").innerHTML = resources.map((resource) => `
+    <article class="career-resource">
+      <div class="career-resource-top">
+        <span class="resource-type">${escapeHtml(resource.category)}</span>
+        <span class="resource-duration">${escapeHtml(resource.duration)}</span>
+      </div>
+      <h3>${escapeHtml(resource.title)}</h3>
+      <p>${escapeHtml(resource.summary)}</p>
+      <button type="button" data-resource="${escapeHtml(resource.title)}">Read guide <span>→</span></button>
+    </article>
+  `).join("");
+}
+
+document.querySelectorAll("[data-resource-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    activeResourceFilter = button.dataset.resourceFilter;
+    document.querySelectorAll("[data-resource-filter]").forEach((tab) => tab.classList.remove("active"));
+    button.classList.add("active");
+    renderCareerResources();
+  });
+});
+
+document.addEventListener("click", (event) => {
+  const resourceButton = event.target.closest("[data-resource]");
+  if (!resourceButton) return;
+  alert(`${resourceButton.dataset.resource}\n\nFull article content will be added in the next career-resource update.`);
+});
+
+renderOpportunities();
+renderCareerResources();
+loadFirebaseData().catch((error) => {
+  console.error("Firebase homepage initialization failed:", error);
+  dataNotice.textContent = firebaseErrorMessage(error);
+});
+
+document.getElementById("mascotLauncher").addEventListener("click", () => {
+  document.getElementById("mascotPanel").hidden = false;
+});
+document.getElementById("closeMascot").addEventListener("click", () => {
+  document.getElementById("mascotPanel").hidden = true;
+});
+document.querySelectorAll("[data-mascot-action]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const message = document.getElementById("mascotMessage");
+    if (button.dataset.mascotAction === "search") {
+      window.location.href = "advanced-search.html";
+    } else if (button.dataset.mascotAction === "plan") {
+      window.location.href = "next-step.html";
+    } else {
+      message.textContent = "Check the official domain, verify the deadline and never send payment or a PIN to apply.";
+    }
+  });
+});
+
+document.getElementById("loadMore").addEventListener("click", () => {
+  const toast=document.getElementById("celebrationToast");
+  toast.hidden=false;
+  requestAnimationFrame(()=>toast.classList.add("show"));
+  setTimeout(()=>{toast.classList.remove("show");setTimeout(()=>toast.hidden=true,250)},2600);
+});

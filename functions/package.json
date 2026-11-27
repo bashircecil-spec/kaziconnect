@@ -1,0 +1,16 @@
+{
+  "name": "kaziconnect-functions",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "index.js",
+  "scripts": {
+    "grant-admin": "node scripts/grant-admin.cjs",
+    "grant-employer": "node scripts/grant-employer.cjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  }
+}

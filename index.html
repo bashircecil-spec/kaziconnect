@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Discover jobs, internships, scholarships, training and funding opportunities in Kenya.">
+  <title>KaziConnect Kenya - Connecting Kenyans to Opportunities</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="KaziConnect Kenya home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg>
+        </span>
+        <span>KaziConnect <strong>Kenya</strong></span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#opportunities">Find opportunities</a>
+        <a href="#categories">Categories</a>
+        <a href="#resources">Career resources</a>
+        <a href="application-dashboard.html">My dashboard</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="next-step.html">My next step</a>
+        <a href="automation-center.html">Automation</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-button" type="button" aria-label="Search opportunities" id="headerSearch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <a class="button button-outline submit-link" href="submit-opportunity.html">Submit opportunity</a>
+        <button class="button button-outline" type="button" data-open-auth>Sign in</button>
+        <button class="saved-button" type="button" id="savedButton" aria-label="View saved opportunities">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>
+          <span id="savedCount">0</span>
+        </button>
+        <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false" id="menuButton">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="#opportunities">Find opportunities</a>
+      <a href="#categories">Categories</a>
+      <a href="#resources">Career resources</a>
+      <a href="submit-opportunity.html">Submit an opportunity</a>
+      <button class="button button-primary" type="button" data-open-auth>Sign in</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Opportunities across Kenya
+          </div>
+          <h1>Your next opportunity <span>starts here.</span></h1>
+          <p>Discover jobs, internships, scholarships, training and funding — all in one trusted place.</p>
+
+          <form class="search-box" id="searchForm">
+            <label class="search-field" for="searchInput">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+              <input id="searchInput" type="search" placeholder="Job title, company or keyword">
+            </label>
+            <label class="location-field" for="locationSelect">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>
+              <select id="locationSelect">
+                <option value="">Anywhere in Kenya</option>
+                <option>Nairobi</option>
+                <option>Mombasa</option>
+                <option>Kisumu</option>
+                <option>Nakuru</option>
+                <option>Remote</option>
+              </select>
+            </label>
+            <button class="button button-primary search-button" type="submit">Search opportunities</button>
+          </form>
+          <button class="advanced-search-toggle" type="button" id="openAdvancedSearch">Advanced filters <span>⌄</span></button>
+
+          <div class="popular-searches">
+            <span>Popular:</span>
+            <button type="button" data-search="Internship">Internships</button>
+            <button type="button" data-search="Graduate">Graduate programs</button>
+            <button type="button" data-search="Scholarship">Scholarships</button>
+            <button type="button" data-search="Remote">Remote work</button>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Platform highlights">
+          <div class="panel-header">
+            <div>
+              <span class="panel-label">Published opportunities</span>
+              <strong id="liveCount">0</strong>
+            </div>
+            <span class="status-badge"><span></span> Firebase powered</span>
+          </div>
+          <div class="panel-feature">
+            <span class="mini-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M8 20v-7h8v7M9 10h6"/></svg>
+            </span>
+            <div>
+              <span>Explore by category</span>
+              <strong>Kenyan opportunities</strong>
+            </div>
+            <b>→</b>
+          </div>
+          <div class="panel-feature">
+            <span class="mini-icon amber">
+              <svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </span>
+            <div>
+              <span>Closing soon</span>
+              <strong>Check current listings</strong>
+            </div>
+          </div>
+          <div class="trust-card">
+            <span class="shield">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+            </span>
+            <div>
+              <strong>Opportunity safety</strong>
+              <p>Check source details and never pay to apply.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="category-section" id="categories">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">Explore by category</span>
+            <h2>Find what fits you</h2>
+          </div>
+          <a href="#opportunities">View all opportunities <span>→</span></a>
+        </div>
+
+        <div class="category-grid">
+          <button class="category-card" type="button" data-category="Jobs">
+            <span class="category-icon green"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2M3 12h18M10 12v2h4v-2"/></svg></span>
+            <div><strong>Jobs</strong><span data-category-count="Jobs">Loading listings</span></div>
+            <span class="card-arrow">→</span>
+          </button>
+          <button class="category-card" type="button" data-category="Internships">
+            <span class="category-icon blue"><svg viewBox="0 0 24 24"><path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M7 12v5c3 2 7 2 10 0v-5M21 9v6"/></svg></span>
+            <div><strong>Internships</strong><span data-category-count="Internships">Loading listings</span></div>
+            <span class="card-arrow">→</span>
+          </button>
+          <button class="category-card" type="button" data-category="Scholarships">
+            <span class="category-icon gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-1.5 9 5-3 5 3-1.5-9"/></svg></span>
+            <div><strong>Scholarships</strong><span data-category-count="Scholarships">Loading listings</span></div>
+            <span class="card-arrow">→</span>
+          </button>
+          <button class="category-card" type="button" data-category="Remote">
+            <span class="category-icon purple"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9l3 3-3 3M11 15h6"/></svg></span>
+            <div><strong>Remote work</strong><span data-category-count="Remote">Loading listings</span></div>
+            <span class="card-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="opportunities-section" id="opportunities">
+      <div class="container">
+        <div class="section-heading opportunity-heading">
+          <div>
+            <span class="section-kicker">Fresh opportunities</span>
+            <h2>Latest listings</h2>
+          </div>
+          <div class="filter-tabs" role="group" aria-label="Opportunity category filters">
+            <button class="active" type="button" data-filter="All">All</button>
+            <button type="button" data-filter="Jobs">Jobs</button>
+            <button type="button" data-filter="Internships">Internships</button>
+            <button type="button" data-filter="Scholarships">Scholarships</button>
+          </div>
+        </div>
+
+        <p id="opportunityDataNotice" class="section-kicker" role="status">Connecting to Firebase…</p>
+        <div class="opportunity-grid" id="opportunityGrid" aria-live="polite"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <strong>No opportunities found</strong>
+          <p>Try a different keyword or location.</p>
+        </div>
+
+        <div class="center-action">
+          <button class="button button-outline" type="button" id="loadMore">Browse all opportunities</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-section" id="resources">
+      <div class="container trust-grid">
+        <div>
+          <span class="section-kicker">Build your career</span>
+          <h2>Trusted information. Safer applications.</h2>
+          <p>We organize opportunities and show clear source and verification details, while you apply through the official organization.</p>
+          <div class="trust-points">
+            <div><span>1</span><p><strong>Search smarter</strong><br>Filter opportunities by category and location.</p></div>
+            <div><span>2</span><p><strong>Check the source</strong><br>Follow official links and review eligibility.</p></div>
+            <div><span>3</span><p><strong>Protect yourself</strong><br>Never pay to secure a legitimate job.</p></div>
+          </div>
+        </div>
+        <aside class="resource-card featured-resource">
+          <span class="resource-icon">
+            <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6Z"/><path d="M15 3v4h4M9 11h6M9 15h6"/></svg>
+          </span>
+          <div>
+            <span>Featured guide</span>
+            <h3>CV writing guide for Kenyan job seekers</h3>
+            <button type="button" class="text-button" data-resource="CV Writing Guide">Read the guide <span>→</span></button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="container career-library">
+        <div class="resource-toolbar">
+          <div>
+            <span class="section-kicker">Career library</span>
+            <h2>Free resources for your next step</h2>
+          </div>
+          <div class="resource-tabs" role="group" aria-label="Career resource filters">
+            <button class="active" type="button" data-resource-filter="All">All</button>
+            <button type="button" data-resource-filter="CV & Applications">Applications</button>
+            <button type="button" data-resource-filter="Interview">Interview</button>
+            <button type="button" data-resource-filter="Safety">Safety</button>
+          </div>
+        </div>
+        <div class="resource-grid" id="resourceGrid" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="authModal" hidden>
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" type="button" id="closeAuth" aria-label="Close sign-in dialog">×</button>
+      <span class="auth-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-5 3.4-7 8-7s7.2 2 8 7"/></svg>
+      </span>
+      <h2 id="authTitle">Sign in to KaziConnect</h2>
+      <p>Firebase account access is available on the sign-in page once the project configuration is added.</p>
+      <label for="accountEmail">Email address</label>
+      <input id="accountEmail" type="email" placeholder="you@example.com" disabled>
+      <a class="button button-primary auth-submit auth-link" href="accounts.html">Open account sign in</a>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="reportModal" hidden>
+    <section class="auth-modal report-modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <button class="modal-close" type="button" id="closeReport" aria-label="Close report dialog">×</button>
+      <span class="auth-icon report-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19ZM12 9v5M12 18h.01"/></svg>
+      </span>
+      <h2 id="reportTitle">Report this opportunity</h2>
+      <p id="reportListingName">Tell us what looks suspicious. Never include passwords or mobile-money PINs.</p>
+      <form id="reportForm">
+        <label for="reportReason">Reason</label>
+        <select id="reportReason" required>
+          <option value="">Choose a reason</option>
+          <option>Requests payment or a mobile-money transfer</option>
+          <option>Suspicious or misleading application link</option>
+          <option>Organization or opportunity is fake</option>
+          <option>Requests excessive personal information</option>
+          <option>Deadline or opportunity details are incorrect</option>
+          <option>Another safety concern</option>
+        </select>
+        <label for="reportDetails">Additional details <span>(optional)</span></label>
+        <textarea id="reportDetails" maxlength="500" rows="4" placeholder="Describe what you noticed..."></textarea>
+        <p class="report-feedback" id="reportFeedback" aria-live="polite"></p>
+        <button class="button button-primary report-submit" type="submit">Save report</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="reminderModal" hidden>
+    <section class="auth-modal reminder-modal" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
+      <button class="modal-close" type="button" id="closeReminder" aria-label="Close reminder dialog">×</button>
+      <span class="auth-icon reminder-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>
+      </span>
+      <h2 id="reminderTitle">Set a deadline reminder</h2>
+      <p id="reminderListingName">Choose when you want to be reminded.</p>
+      <form id="reminderForm">
+        <label for="reminderTiming">Remind me</label>
+        <select id="reminderTiming" required>
+          <option value="1">1 day before</option>
+          <option value="3">3 days before</option>
+          <option value="7">7 days before</option>
+        </select>
+        <p class="reminder-note">Reminders are stored on this device. Browser notifications work only while the browser is open and notification permission is allowed.</p>
+        <p class="report-feedback" id="reminderFeedback" aria-live="polite"></p>
+        <button class="button button-primary report-submit" type="submit">Save reminder</button>
+      </form>
+    </section>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg>
+        </span>
+        <span>KaziConnect <strong>Kenya</strong></span>
+      </a>
+      <p>Connecting Kenyans to Opportunities.</p>
+      <span>© 2026 KaziConnect Kenya</span>
+    </div>
+  </footer>
+
+  <button class="mascot-launcher" type="button" id="mascotLauncher" aria-label="Open Kazi helper">
+    <span class="mascot-face">
+      <i></i><i></i><b></b>
+    </span>
+    <span class="mascot-label">Need a hand?</span>
+  </button>
+
+  <aside class="mascot-panel" id="mascotPanel" aria-label="Kazi helper" hidden>
+    <div class="mascot-panel-head">
+      <div class="mascot-mini"><span><i></i><i></i><b></b></span></div>
+      <div><strong>KaziHelper</strong><small>Opportunity guide</small></div>
+      <button type="button" id="closeMascot" aria-label="Close helper">×</button>
+    </div>
+    <div class="mascot-message" id="mascotMessage">
+      Karibu! I can help you find an opportunity or prepare your next application.
+    </div>
+    <div class="mascot-actions">
+      <button type="button" data-mascot-action="search">Find an opportunity</button>
+      <button type="button" data-mascot-action="plan">Build my next-step plan</button>
+      <button type="button" data-mascot-action="safety">Check application safety</button>
+    </div>
+  </aside>
+
+  <div class="celebration-toast" id="celebrationToast" role="status" aria-live="polite" hidden>
+    <span>🎉</span><div><strong>Small step, big progress!</strong><small>You did something useful today.</small></div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

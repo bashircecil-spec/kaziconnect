@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin workspace | KaziConnect Kenya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg></span><span>KaziConnect <strong>Kenya</strong></span></a>
+      <nav class="desktop-nav"><a href="index.html#opportunities">Public site</a><a href="application-dashboard.html">My applications</a><a class="active" href="admin-dashboard.html">Admin</a></nav>
+      <div class="header-actions"><a class="button button-outline" href="index.html">Exit admin</a></div>
+    </div>
+  </header>
+  <main class="dashboard-page">
+    <div class="container dashboard-shell">
+      <aside class="dashboard-sidebar">
+        <span class="dashboard-label">Administrator</span>
+        <a class="dashboard-nav active" href="admin-dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>Overview</a>
+        <a class="dashboard-nav" href="#reviewQueue"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 3h4v15H4V6h4Z"/><path d="M9 12h6M9 16h4"/></svg>Review queue</a>
+        <a class="dashboard-nav" href="#submissionQueue"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-5 3.4-7 8-7s7.2 2 8 7"/></svg>Employer submissions</a>
+        <a class="dashboard-nav" href="automation-center.html"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>Automation engine</a>
+        <a class="dashboard-nav" href="application-dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>User applications</a>
+      </aside>
+      <section class="dashboard-content">
+        <div class="dashboard-heading"><div><span class="section-kicker">Administration</span><h1>System overview</h1></div><button class="button button-primary" type="button" id="refreshAdmin">Refresh data</button></div>
+        <p id="adminStatus" role="status"></p>
+        <div class="stat-grid" id="adminStats"></div>
+        <div class="dashboard-panel" id="reviewQueue">
+          <div class="panel-toolbar"><strong>Safety reports</strong><span class="application-status">Firebase</span></div>
+          <div class="application-list" id="reportQueue"></div>
+        </div>
+        <div class="dashboard-panel" id="submissionQueue" style="margin-top:16px">
+          <div class="panel-toolbar"><strong>Employer submissions</strong><span id="submissionCount" class="application-status">0 submissions</span></div>
+          <div class="application-list" id="submissionList"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="admin-dashboard.js"></script>
+</body>
+</html>

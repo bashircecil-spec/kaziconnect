@@ -1,0 +1,201 @@
+import { getFirebaseSession, firebaseErrorMessage, signInUrl } from "./firebase-session.js";
+import { opportunityCatalog } from "./opportunity-catalog.js";
+
+const params = new URLSearchParams(window.location.search);
+const requestedId = params.get("id");
+const requestedTitle = params.get("title");
+const savedKey = "kaziconnect_saved_opportunities";
+let session = null;
+let data = opportunityCatalog.find((item) =>
+  (requestedId && item.id === requestedId) || (requestedTitle && item.title === requestedTitle)
+);
+let opportunityKey = requestedId || data?.id || "";
+let previewDetails = true;
+
+function escapeHtml(value) {
+  const element = document.createElement("span");
+  element.textContent = value ?? "";
+  return element.innerHTML;
+}
+
+function renderUnavailable(message) {
+  document.getElementById("detailsTitle").textContent = "Opportunity not found";
+  document.getElementById("breadcrumbTitle").textContent = "Not found";
+  document.getElementById("detailsOrganization").textContent = "Not specified";
+  document.getElementById("detailsDescription").textContent = message;
+  document.getElementById("detailsDeadline").textContent = "Not specified";
+  document.getElementById("applyButton").hidden = true;
+  document.getElementById("saveDetail").hidden = true;
+}
+
+function updateSaveButton(isSaved) {
+  const button = document.getElementById("saveDetail");
+  button.textContent = isSaved ? "Saved" : "Save opportunity";
+  button.classList.toggle("saved", isSaved);
+}
+
+function renderDetails(opportunity) {
+  if (!opportunity) {
+    renderUnavailable("This opportunity could not be loaded. Return to the listings and choose another opportunity.");
+    return;
+  }
+
+  document.title = `${opportunity.organization} - ${opportunity.title} | KaziConnect Kenya`;
+  document.getElementById("detailsTitle").textContent = opportunity.title;
+  document.getElementById("breadcrumbTitle").textContent = opportunity.title;
+  document.getElementById("detailsCategory").textContent = opportunity.category;
+  document.getElementById("detailsLogo").textContent = opportunity.initials || "KC";
+  document.getElementById("detailsOrganization").textContent = opportunity.organization;
+  const source = opportunity.source || "Source details not specified";
+  document.getElementById("detailsSource").textContent =
+    previewDetails ? `Preview listing — ${source}` : source;
+  document.getElementById("detailsDescription").textContent = opportunity.description || "Review the official source for full details.";
+  document.getElementById("detailsDeadline").textContent = opportunity.deadline || "Not specified";
+  document.getElementById("detailsMeta").innerHTML = `
+    <span>${escapeHtml(opportunity.location || "Location not specified")}</span>
+    <span>${escapeHtml(opportunity.type || "Type not specified")}</span>
+  `;
+  document.getElementById("detailsRequirements").innerHTML =
+    (Array.isArray(opportunity.requirements) ? opportunity.requirements : [])
+      .map((requirement) => `<li>${escapeHtml(requirement)}</li>`).join("");
+  document.getElementById("detailsSummary").innerHTML = `
+    <div><dt>Category</dt><dd>${escapeHtml(opportunity.category || "Not specified")}</dd></div>
+    <div><dt>Location</dt><dd>${escapeHtml(opportunity.location || "Not specified")}</dd></div>
+    <div><dt>Type</dt><dd>${escapeHtml(opportunity.type || "Not specified")}</dd></div>
+    <div><dt>Source</dt><dd>${escapeHtml(opportunity.source || "Not specified")}</dd></div>
+  `;
+
+  const applyButton = document.getElementById("applyButton");
+  if (opportunity.applyUrl && /^https?:\/\//i.test(opportunity.applyUrl)) {
+    applyButton.href = opportunity.applyUrl;
+    applyButton.hidden = false;
+  } else {
+    applyButton.href = "#";
+    applyButton.hidden = false;
+    applyButton.addEventListener("click", (event) => event.preventDefault());
+    applyButton.textContent = "Official link not specified";
+  }
+}
+
+async function loadOpportunity() {
+  try {
+    session = await getFirebaseSession();
+    if (session.configured && requestedId) {
+      const reference = session.services.firestoreSdk.doc(
+        session.services.db,
+        "opportunities",
+        requestedId
+      );
+      const snapshot = await session.services.firestoreSdk.getDoc(reference);
+      if (snapshot.exists()) {
+        const remoteOpportunity = { id: snapshot.id, ...snapshot.data() };
+        if (remoteOpportunity.listingStatus === "active" || session.role === "admin") {
+          data = remoteOpportunity;
+          opportunityKey = snapshot.id;
+          previewDetails = false;
+        } else {
+          data = null;
+        }
+      }
+    }
+
+    renderDetails(data);
+    if (!data) return;
+
+    if (session?.configured && session.user) {
+      const savedQuery = session.services.firestoreSdk.query(
+        session.services.firestoreSdk.collection(session.services.db, "savedOpportunities"),
+        session.services.firestoreSdk.where("userId", "==", session.user.uid)
+      );
+      const savedSnapshot = await session.services.firestoreSdk.getDocs(savedQuery);
+      updateSaveButton(savedSnapshot.docs.some((document) =>
+        document.data().opportunityId === opportunityKey
+      ));
+    } else {
+      let savedTitles = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(savedKey) || "[]");
+        savedTitles = Array.isArray(saved) ? saved : [];
+      } catch (error) {
+        console.warn("Could not read locally saved opportunities:", error);
+      }
+      updateSaveButton(savedTitles.includes(data.title));
+    }
+  } catch (error) {
+    console.error("Could not load Firebase opportunity details:", error);
+    if (data) {
+      renderDetails(data);
+      document.getElementById("detailsSource").textContent =
+        `Preview details — ${firebaseErrorMessage(error)}`;
+      updateSaveButton(false);
+    } else {
+      renderUnavailable(firebaseErrorMessage(error));
+    }
+  }
+}
+
+document.getElementById("saveDetail").addEventListener("click", async () => {
+  const button = document.getElementById("saveDetail");
+  button.disabled = true;
+  try {
+    if (session?.configured) {
+      if (!session.user) {
+        window.location.href = signInUrl();
+        return;
+      }
+      const savedQuery = session.services.firestoreSdk.query(
+        session.services.firestoreSdk.collection(session.services.db, "savedOpportunities"),
+        session.services.firestoreSdk.where("userId", "==", session.user.uid)
+      );
+      const savedSnapshot = await session.services.firestoreSdk.getDocs(savedQuery);
+      const savedDocuments = savedSnapshot.docs.filter((document) =>
+        document.data().opportunityId === opportunityKey
+      );
+      if (savedDocuments.length) {
+        await Promise.all(savedDocuments.map((savedDocument) =>
+          session.services.firestoreSdk.deleteDoc(savedDocument.ref)
+        ));
+        updateSaveButton(false);
+      } else {
+        await session.services.firestoreSdk.setDoc(
+          session.services.firestoreSdk.doc(
+          session.services.db,
+          "savedOpportunities",
+          `${session.user.uid}_${opportunityKey}`
+          ),
+          {
+          userId: session.user.uid,
+          opportunityId: opportunityKey,
+          createdAt: session.services.firestoreSdk.serverTimestamp()
+          }
+        );
+        updateSaveButton(true);
+      }
+      return;
+    }
+
+    let savedTitles = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(savedKey) || "[]");
+      savedTitles = Array.isArray(saved) ? saved : [];
+    } catch (error) {
+      console.warn("Could not read locally saved opportunities:", error);
+    }
+    savedTitles = savedTitles.includes(data.title)
+      ? savedTitles.filter((title) => title !== data.title)
+      : [...savedTitles, data.title];
+    localStorage.setItem(savedKey, JSON.stringify(savedTitles));
+    updateSaveButton(savedTitles.includes(data.title));
+  } catch (error) {
+    console.error("Could not update saved opportunity:", error);
+    window.alert(firebaseErrorMessage(error));
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("reportDetail").addEventListener("click", () => {
+  window.alert("Use the report button on the opportunity listing to send a safety report.");
+});
+
+loadOpportunity();

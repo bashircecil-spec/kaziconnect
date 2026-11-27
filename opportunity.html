@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Review opportunity details, eligibility, deadline and official application source.">
+  <title>Opportunity details | KaziConnect Kenya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="opportunity.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="KaziConnect Kenya home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg>
+        </span>
+        <span>KaziConnect <strong>Kenya</strong></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="index.html#opportunities">Find opportunities</a>
+        <a href="index.html#categories">Categories</a>
+        <a href="index.html#resources">Career resources</a>
+      </nav>
+      <div class="header-actions">
+        <a class="button button-outline" href="index.html">Back to listings</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="details-page">
+    <div class="container breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <a href="index.html#opportunities">Opportunities</a>
+      <span>›</span>
+      <span id="breadcrumbTitle">Opportunity details</span>
+    </div>
+
+    <div class="container details-layout">
+      <article class="details-main">
+        <section class="details-header">
+          <div class="details-category" id="detailsCategory">Job</div>
+          <h1 id="detailsTitle">Opportunity title</h1>
+          <div class="details-organization">
+            <span class="organization-logo" id="detailsLogo">KC</span>
+            <div>
+              <strong id="detailsOrganization">Organization</strong>
+              <span id="detailsSource">Official source not specified</span>
+            </div>
+          </div>
+          <div class="details-meta" id="detailsMeta"></div>
+        </section>
+
+        <section class="detail-section">
+          <h2>About the opportunity</h2>
+          <p id="detailsDescription">Loading opportunity information...</p>
+        </section>
+
+        <section class="detail-section">
+          <h2>Requirements</h2>
+          <ul id="detailsRequirements"></ul>
+        </section>
+
+        <section class="detail-section">
+          <h2>How to apply</h2>
+          <p id="applicationInstructions">Apply using the official organization source. Review the application instructions and eligibility criteria on the original website.</p>
+        </section>
+
+        <section class="safety-notice">
+          <span class="safety-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+          </span>
+          <div>
+            <strong>Before you apply</strong>
+            <p>Never pay to secure a job or scholarship. Verify the organization and application link through its official website.</p>
+          </div>
+        </section>
+      </article>
+
+      <aside class="details-sidebar">
+        <div class="application-card">
+          <span class="deadline-label">Application deadline</span>
+          <strong id="detailsDeadline">Not specified</strong>
+          <a class="button button-primary apply-button" id="applyButton" href="#" target="_blank" rel="noopener noreferrer">Apply on official website</a>
+          <button class="button save-detail-button" type="button" id="saveDetail">Save opportunity</button>
+        </div>
+
+        <div class="summary-card">
+          <h2>Opportunity summary</h2>
+          <dl id="detailsSummary"></dl>
+        </div>
+
+        <button class="report-detail-button" type="button" id="reportDetail">
+          <svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19ZM12 9v5M12 18h.01"/></svg>
+          Report suspicious opportunity
+        </button>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M8 7h7v7h-7zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg>
+        </span>
+        <span>KaziConnect <strong>Kenya</strong></span>
+      </a>
+      <p>Connecting Kenyans to Opportunities.</p>
+      <span>© 2026 KaziConnect Kenya</span>
+    </div>
+  </footer>
+
+  <script type="module" src="opportunity.js"></script>
+</body>
+</html>
