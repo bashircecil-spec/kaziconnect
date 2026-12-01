@@ -1,4 +1,4 @@
-const CACHE_NAME = "kaziconnect-shell-v3";
+const CACHE_NAME = "kaziconnect-shell-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -39,16 +39,22 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const network = fetch(event.request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      }).catch(() => cached || caches.match("./index.html"));
-      return cached || network;
-    })
-  );
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(event.request);
+      if (response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(event.request, response.clone());
+      }
+      return response;
+    } catch (error) {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      if (event.request.mode === "navigate") {
+        const appShell = await caches.match("./index.html");
+        if (appShell) return appShell;
+      }
+      throw error;
+    }
+  })());
 });
