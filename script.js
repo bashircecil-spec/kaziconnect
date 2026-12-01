@@ -52,7 +52,7 @@ function renderRecentlyViewed() {
       const query = item.liveListing === true
         ? `id=${encodeURIComponent(item.id || "")}&title=${title}`
         : `title=${title}`;
-      return `<a href="opportunity.html?${query}" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</a>`;
+      return `<a href="index.html?view=opportunity&${query}" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</a>`;
     }).join("");
   } catch (error) {
     console.warn("Could not read recently viewed opportunities:", error);
@@ -109,7 +109,7 @@ function opportunityCard(opportunity) {
         <div class="organization">
           <span class="organization-logo">${escapeHtml(opportunity.initials)}</span>
           <div>
-            <strong><a class="organization-profile-link" href="organizations.html?organization=${encodeURIComponent(opportunity.organization)}">${escapeHtml(opportunity.organization)}</a></strong>
+            <strong><a class="organization-profile-link" href="index.html?view=organizations&organization=${encodeURIComponent(opportunity.organization)}">${escapeHtml(opportunity.organization)}</a></strong>
             <span>${escapeHtml(opportunity.type)}</span>
           </div>
         </div>
@@ -132,7 +132,7 @@ function opportunityCard(opportunity) {
       </div>
       <div class="card-footer">
         <span class="deadline"><strong>${escapeHtml(opportunity.deadline)}</strong></span>
-        <a class="opportunity-link" href="opportunity.html?${opportunityQuery}" aria-label="View ${escapeHtml(opportunity.title)}">View details →</a>
+        <a class="opportunity-link" href="index.html?view=opportunity&${opportunityQuery}" aria-label="View ${escapeHtml(opportunity.title)}">View details →</a>
         <button class="reminder-button${reminderIsSaved ? " active" : ""}" type="button" data-reminder="${escapeHtml(opportunity.title)}" data-opportunity-id="${escapeHtml(id)}" data-deadline="${escapeHtml(opportunity.deadline)}">${reminderIsSaved ? "Reminder set" : "Remind me"}</button>
         <button class="report-button" type="button" data-report="${escapeHtml(opportunity.title)}" data-opportunity-id="${escapeHtml(id)}">Report</button>
         <button class="save-opportunity${isSaved ? " saved" : ""}" type="button" data-save="${escapeHtml(opportunity.title)}" aria-label="${isSaved ? "Remove" : "Save"} ${escapeHtml(opportunity.title)}" aria-pressed="${isSaved}">
@@ -593,7 +593,7 @@ const careerResources = [
         ]
       }
     ],
-    action: { label: "Open the CV builder", href: "cv-toolkit.html?tool=cv" }
+    action: { label: "Open the CV builder", href: "index.html?view=toolkit&tool=cv" }
   },
   {
     id: "interview-preparation",
@@ -656,7 +656,7 @@ const careerResources = [
         bullets: []
       }
     ],
-    action: { label: "Start interview practice", href: "cv-toolkit.html?tool=interview" }
+    action: { label: "Start interview practice", href: "index.html?view=toolkit&tool=interview" }
   },
   {
     id: "recruitment-scams",
@@ -760,7 +760,7 @@ const careerResources = [
         ]
       }
     ],
-    action: { label: "Open the cover-letter builder", href: "cv-toolkit.html?tool=cover" }
+    action: { label: "Open the cover-letter builder", href: "index.html?view=toolkit&tool=cover" }
   },
   {
     id: "salary-expectations",
@@ -812,7 +812,7 @@ const careerResources = [
         bullets: []
       }
     ],
-    action: { label: "Practice interview questions", href: "cv-toolkit.html?tool=interview" }
+    action: { label: "Practice interview questions", href: "index.html?view=toolkit&tool=interview" }
   },
   {
     id: "verify-opportunity",
@@ -994,20 +994,13 @@ document.getElementById("installAppButton")?.addEventListener("click", async () 
   document.getElementById("installAppButton").hidden = true;
 });
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((error) => {
-      console.warn("KaziConnect service worker registration failed:", error);
-    });
-  });
-}
 document.querySelectorAll("[data-mascot-action]").forEach((button) => {
   button.addEventListener("click", () => {
     const message = document.getElementById("mascotMessage");
     if (button.dataset.mascotAction === "search") {
-      window.location.href = "advanced-search.html";
+      window.location.href = "index.html?view=advanced-search";
     } else if (button.dataset.mascotAction === "plan") {
-      window.location.href = "next-step.html";
+      window.location.href = "index.html?view=applications#progress";
     } else {
       message.textContent = "Check the official domain, verify the deadline and never send payment or a PIN to apply.";
     }
@@ -1015,5 +1008,5 @@ document.querySelectorAll("[data-mascot-action]").forEach((button) => {
 });
 
 document.getElementById("loadMore").addEventListener("click", () => {
-  window.location.href = "advanced-search.html";
+  window.location.href = "index.html?view=advanced-search";
 });

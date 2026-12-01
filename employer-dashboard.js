@@ -32,7 +32,7 @@ function renderSubmissions(submissions) {
         <span class="application-status">${escapeHtml(item.status)}</span>
         <span class="application-date">${escapeHtml(item.deadline || formatDate(item.createdAt))}</span>
         ${item.opportunityId
-          ? `<a class="remove-application" href="opportunity.html?id=${encodeURIComponent(item.opportunityId)}" aria-label="View published listing">View</a>`
+          ? `<a class="remove-application" href="index.html?view=opportunity&id=${encodeURIComponent(item.opportunityId)}" aria-label="View published listing">View</a>`
           : ""}
       </article>
     `).join("")

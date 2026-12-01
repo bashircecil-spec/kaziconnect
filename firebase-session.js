@@ -40,7 +40,7 @@ export function firebaseErrorMessage(error) {
 }
 
 export function signInUrl() {
-  return `accounts.html?returnTo=${encodeURIComponent(
+  return `index.html?view=accounts&returnTo=${encodeURIComponent(
     `${window.location.pathname}${window.location.search}${window.location.hash}`
   )}`;
 }

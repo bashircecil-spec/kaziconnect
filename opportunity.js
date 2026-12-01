@@ -70,7 +70,7 @@ function renderDetails(opportunity) {
   document.getElementById("detailsLogo").textContent = opportunity.initials || "KC";
   document.getElementById("detailsOrganization").textContent = opportunity.organization;
   const organizationLink = document.getElementById("organizationProfileLink");
-  organizationLink.href = `organizations.html?organization=${encodeURIComponent(opportunity.organization || "")}`;
+  organizationLink.href = `index.html?view=organizations&organization=${encodeURIComponent(opportunity.organization || "")}`;
   organizationLink.hidden = !opportunity.organization;
   const source = opportunity.source || "Source details not specified";
   document.getElementById("detailsSource").textContent =
@@ -110,7 +110,7 @@ function renderDetails(opportunity) {
     organization: opportunity.organization || ""
   });
   const trackButton = document.getElementById("trackApplication");
-  trackButton.href = `application-dashboard.html?${trackParams.toString()}`;
+  trackButton.href = `index.html?view=applications&${trackParams.toString()}`;
   trackButton.hidden = false;
 
   const applyButton = document.getElementById("applyButton");

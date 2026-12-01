@@ -8,8 +8,8 @@ let services;
 
 function routeForRole(role) {
   if (role === "admin") return "admin-dashboard.html";
-  if (role === "employer") return "employer-dashboard.html";
-  return "application-dashboard.html";
+  if (role === "employer") return "index.html?view=employer";
+  return "index.html?view=applications";
 }
 
 function getPostAuthDestination(role) {

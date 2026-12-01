@@ -1,20 +1,23 @@
-const CACHE_NAME = "kaziconnect-shell-v6";
+const CACHE_NAME = "kaziconnect-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./admin-dashboard.html",
   "./styles.css",
+  "./dashboard.css",
+  "./page-router.js",
+  "./admin-router.js",
+  "./page-templates.js",
   "./script.js",
+  "./admin-dashboard.js",
   "./opportunity-catalog.js",
   "./firebase-session.js",
   "./manifest.webmanifest",
   "./app-icon.svg",
-  "./advanced-search.html",
   "./advanced-search.css",
   "./advanced-search.js",
-  "./opportunity.html",
   "./opportunity.css",
   "./opportunity.js",
-  "./cv-toolkit.html",
   "./cv-toolkit.css",
   "./cv-toolkit.js"
 ];

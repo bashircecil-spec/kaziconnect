@@ -55,7 +55,7 @@ function opportunityDetailUrl(item) {
   const query = usingLiveListings
     ? `id=${encodeURIComponent(item.id)}&title=${encodeURIComponent(item.title)}`
     : `title=${encodeURIComponent(item.title)}`;
-  return `opportunity.html?${query}`;
+  return `index.html?view=opportunity&${query}`;
 }
 
 function renderProfileMatchNotice() {
@@ -64,7 +64,7 @@ function renderProfileMatchNotice() {
     notice.textContent = "Personalized scores explain how each listing fits your skills and preferences. Update your profile in the CV toolkit.";
     return;
   }
-  notice.innerHTML = 'Create a profile for personalized matches. <a href="cv-toolkit.html">Build your professional profile</a>.';
+  notice.innerHTML = 'Create a profile for personalized matches. <a href="index.html?view=toolkit">Build your professional profile</a>.';
 }
 
 function normalizedCategory(category) {
@@ -115,7 +115,7 @@ function renderResults() {
     const match = matchFor(item);
     return `
       <article class="advanced-result${item.featured ? " featured" : ""}">
-        <div class="advanced-result-top"><div><strong><a href="organizations.html?organization=${encodeURIComponent(item.organization || "")}">${escapeHtml(item.organization)}</a></strong></div>${item.featured ? ' <span class="featured-label">Featured</span>' : ""}</div>
+        <div class="advanced-result-top"><div><strong><a href="index.html?view=organizations&organization=${encodeURIComponent(item.organization || "")}">${escapeHtml(item.organization)}</a></strong></div>${item.featured ? ' <span class="featured-label">Featured</span>' : ""}</div>
         <h2>${escapeHtml(item.title)}</h2>
         <p>${escapeHtml(item.keywords || "")}</p>
         <div class="advanced-result-meta"><span>${escapeHtml(item.location)}</span><span>${escapeHtml(normalizedCategory(item.category))}</span><span>${escapeHtml(item.type)}</span></div>
@@ -139,7 +139,9 @@ function readSavedSearch() {
 
 function restoreSavedSearch() {
   const params = new URLSearchParams(window.location.search);
-  if ([...params.keys()].length) {
+  const hasSearchParams = ["keyword", "category", "location", "type", "experience", "sort"]
+    .some((key) => params.has(key));
+  if (hasSearchParams) {
     document.getElementById("keywordFilter").value = params.get("keyword") || "";
     document.getElementById("categoryFilter").value = params.get("category") || "";
     document.getElementById("locationFilter").value = params.get("location") || "";
@@ -152,7 +154,7 @@ function restoreSavedSearch() {
     if (experienceRadio) experienceRadio.checked = true;
   }
   const saved = readSavedSearch();
-  if ([...params.keys()].length) return;
+  if (hasSearchParams) return;
   if (!saved || typeof saved !== "object") return;
   document.getElementById("removeSavedSearch").hidden = false;
   document.getElementById("keywordFilter").value = saved.keyword || "";
@@ -226,7 +228,8 @@ async function shareCurrentSearch() {
   Object.entries(state).forEach(([key, value]) => {
     if (value) params.set(key, value);
   });
-  const url = `${window.location.origin}${window.location.pathname}${params.size ? `?${params}` : ""}`;
+  params.set("view", "advanced-search");
+  const url = `${window.location.origin}${window.location.pathname}?${params}${window.location.hash}`;
   try {
     if (navigator.share) {
       await navigator.share({ title: "KaziConnect opportunity search", url });
@@ -294,7 +297,8 @@ document.getElementById("clearFilters").addEventListener("click", () => {
   document.getElementById("locationFilter").value = "";
   document.getElementById("typeFilter").value = "";
   document.querySelector('input[name="experience"][value=""]').checked = true;
-  window.history.replaceState({}, "", window.location.pathname);
+  const searchParams = new URLSearchParams({ view: "advanced-search" });
+  window.history.replaceState({}, "", `${window.location.pathname}?${searchParams}`);
   renderResults();
 });
 

@@ -26,10 +26,10 @@
         <a href="#opportunities">Find opportunities</a>
         <a href="#categories">Categories</a>
         <a href="#resources">Career resources</a>
-        <a href="application-dashboard.html">My dashboard</a>
-        <a href="application-dashboard.html#analytics">Analytics</a>
-        <a href="application-dashboard.html#progress">My next step</a>
-        <a href="automation-center.html">Automation</a>
+        <a href="index.html?view=applications">My dashboard</a>
+        <a href="index.html?view=applications#analytics">Analytics</a>
+        <a href="index.html?view=applications#progress">My next step</a>
+        <a href="admin-dashboard.html?view=automation">Automation</a>
       </nav>
 
       <div class="header-actions">
@@ -37,7 +37,7 @@
         <button class="icon-button" type="button" aria-label="Search opportunities" id="headerSearch">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
         </button>
-        <a class="button button-outline submit-link" href="submit-opportunity.html">Submit opportunity</a>
+        <a class="button button-outline submit-link" href="index.html?view=submission">Submit opportunity</a>
         <button class="button button-outline" type="button" data-open-auth>Sign in</button>
         <button class="saved-button" type="button" id="savedButton" aria-label="View saved opportunities">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>
@@ -53,7 +53,7 @@
       <a href="#opportunities">Find opportunities</a>
       <a href="#categories">Categories</a>
       <a href="#resources">Career resources</a>
-      <a href="submit-opportunity.html">Submit an opportunity</a>
+      <a href="index.html?view=submission">Submit an opportunity</a>
       <button class="button button-primary" type="button" data-open-auth>Sign in</button>
     </nav>
   </header>
@@ -261,7 +261,7 @@
       <p>Firebase account access is available on the sign-in page once the project configuration is added.</p>
       <label for="accountEmail">Email address</label>
       <input id="accountEmail" type="email" placeholder="you@example.com" disabled>
-      <a class="button button-primary auth-submit auth-link" href="accounts.html">Open account sign in</a>
+      <a class="button button-primary auth-submit auth-link" href="index.html?view=accounts">Open account sign in</a>
     </section>
   </div>
 
@@ -363,6 +363,6 @@
     <span>🎉</span><div><strong>Small step, big progress!</strong><small>You did something useful today.</small></div>
   </div>
 
-  <script type="module" src="script.js"></script>
+  <script type="module" src="page-router.js"></script>
 </body>
 </html>

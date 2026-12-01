@@ -5,16 +5,49 @@ const root = process.cwd();
 const files = await readdir(root);
 const htmlFiles = files.filter((file) => file.endsWith(".html"));
 const errors = [];
+const expectedHtmlFiles = ["admin-dashboard.html", "index.html"];
+const requiredViews = [
+  "accessibility", "accounts", "advancedSearch", "applications", "calendar",
+  "counties", "toolkit", "employer", "launch", "opportunity",
+  "organizations", "stories", "submission", "automation"
+];
+const { pageTemplates } = await import("../page-templates.js");
+
+if (htmlFiles.length !== expectedHtmlFiles.length
+  || expectedHtmlFiles.some((file) => !htmlFiles.includes(file))) {
+  errors.push(`Expected only ${expectedHtmlFiles.join(" and ")}; found ${htmlFiles.join(", ") || "no HTML files"}.`);
+}
+
+for (const view of requiredViews) {
+  const template = pageTemplates[view];
+  if (!template || !/<main\b/i.test(template)) {
+    errors.push(`Missing page template or main landmark for ${view}.`);
+  } else if (/<script\b/i.test(template)) {
+    errors.push(`Page template ${view} must not include a duplicate script tag.`);
+  }
+}
+
+const firebaseConfig = JSON.parse(await readFile(path.join(root, "firebase.json"), "utf8"));
+const rewrites = new Set(firebaseConfig.hosting[0].rewrites.map((rewrite) => rewrite.source));
+const routerSource = await readFile(path.join(root, "page-router.js"), "utf8");
+const legacyRoutes = [...routerSource.matchAll(/^\s*"(\/[^"]+\.html)":/gm)]
+  .map((match) => match[1]);
+legacyRoutes.push("/automation-center.html");
+for (const route of legacyRoutes) {
+  if (!rewrites.has(route)) errors.push(`Missing Hosting rewrite for legacy route ${route}.`);
+}
 
 for (const file of htmlFiles) {
   const content = await readFile(path.join(root, file), "utf8");
   if (!content.includes("<main")) errors.push(`${file}: missing main landmark`);
   if (!content.includes("<title>")) errors.push(`${file}: missing title`);
 
-  const refs = [...content.matchAll(/(?:href|src)="([^"#]+)"/g)].map((match) => match[1]);
+  const refs = [...content.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
   for (const ref of refs) {
     if (/^(https?:|mailto:)/.test(ref)) continue;
-    const target = path.join(root, ref);
+    const localPath = ref.split(/[?#]/, 1)[0];
+    if (!localPath) continue;
+    const target = path.join(root, localPath);
     try {
       await readFile(target);
     } catch {

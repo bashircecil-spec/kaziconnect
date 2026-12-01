@@ -72,7 +72,7 @@ function opportunityDetailUrl(listing) {
   const query = usingLiveListings
     ? `id=${encodeURIComponent(listing.id)}&title=${encodeURIComponent(listing.title || "")}`
     : `title=${encodeURIComponent(listing.title || "")}`;
-  return `opportunity.html?${query}`;
+  return `index.html?view=opportunity&${query}`;
 }
 
 function profileMap() {
@@ -130,7 +130,7 @@ function renderDirectory() {
               ? '<span class="organization-reviewed-badge">Reviewed listing</span>'
               : '<span>Verification not confirmed</span>'}
         </div>
-        <div class="organization-card-footer"><span>${profile.listings.length} active ${profile.listings.length === 1 ? "opportunity" : "opportunities"}</span><a href="organizations.html?organization=${encodeURIComponent(profile.name)}">View company profile →</a></div>
+        <div class="organization-card-footer"><span>${profile.listings.length} active ${profile.listings.length === 1 ? "opportunity" : "opportunities"}</span><a href="index.html?view=organizations&organization=${encodeURIComponent(profile.name)}">View company profile →</a></div>
       </article>`).join("")
     : '<div class="application-empty">No organizations match your search.</div>';
 }

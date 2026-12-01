@@ -81,7 +81,7 @@ The account page requests password-reset emails through Firebase Authentication.
 1. In Firebase Console, open **Authentication → Sign-in method** and enable **Email/Password**.
 2. Under **Authentication → Settings → Authorized domains**, ensure the exact domain used to open KaziConnect is listed, including `kaziconnect-kenya-9d49c.web.app` and any custom domain.
 3. Under **Authentication → Templates**, review the **Password reset** email template and sender details.
-4. Test using an account and inbox you control: open `accounts.html`, enter that account's email, select **Forgot your password?**, then follow the newest email link and set a new password.
+4. Test using an account and inbox you control: open `index.html?view=accounts`, enter that account's email, select **Forgot your password?**, then follow the newest email link and set a new password.
 5. Return to the site and sign in with the new password. Never share the reset link; it grants control of the account.
 
 Firebase intentionally gives a generic response so the page does not reveal whether an email address has an account. Check the browser console and Firebase Authentication configuration if a request reports an error.

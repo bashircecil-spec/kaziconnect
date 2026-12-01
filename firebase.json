@@ -36,6 +36,26 @@
             { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
           ]
         }
+      ],
+      "rewrites": [
+        { "source": "/automation-center.html", "destination": "/admin-dashboard.html" },
+        { "source": "/accessibility.html", "destination": "/index.html" },
+        { "source": "/accounts.html", "destination": "/index.html" },
+        { "source": "/advanced-search.html", "destination": "/index.html" },
+        { "source": "/application-dashboard.html", "destination": "/index.html" },
+        { "source": "/alert-preferences.html", "destination": "/index.html" },
+        { "source": "/analytics.html", "destination": "/index.html" },
+        { "source": "/calendar.html", "destination": "/index.html" },
+        { "source": "/county-map.html", "destination": "/index.html" },
+        { "source": "/cv-toolkit.html", "destination": "/index.html" },
+        { "source": "/employer-dashboard.html", "destination": "/index.html" },
+        { "source": "/launch.html", "destination": "/index.html" },
+        { "source": "/next-step.html", "destination": "/index.html" },
+        { "source": "/notifications.html", "destination": "/index.html" },
+        { "source": "/opportunity.html", "destination": "/index.html" },
+        { "source": "/organizations.html", "destination": "/index.html" },
+        { "source": "/stories.html", "destination": "/index.html" },
+        { "source": "/submit-opportunity.html", "destination": "/index.html" }
       ]
     },
     {

@@ -14,7 +14,9 @@ npm start
 
 Firebase-backed features require the web app configuration in `firebase-config.js`. That browser configuration is not an Admin SDK credential; keep service-account keys out of source control.
 
-The personal workspace is consolidated at `application-dashboard.html`, with tabs for applications, alerts, notifications, and career progress. Administrator accounts also see platform analytics. Previous dashboard URLs redirect to the relevant tab.
+The site uses two HTML documents: `index.html` for public and candidate views, and `admin-dashboard.html` for administrator views. The public page router loads search, opportunity details, accounts, employer tools, career resources, and the personal workspace from `page-templates.js`; the admin shell also hosts the Automation Centre. Existing page URLs continue to resolve to their matching views.
+
+The personal workspace has tabs for applications, alerts, notifications, career progress, and platform analytics.
 
 The CV toolkit includes a candidate profile and matching preferences. Advanced search scores opportunities against a candidate's stated skills, preferred locations, experience level, opportunity types and available salary ranges; match reasons are shown with each score. Profiles can stay in browser storage or be explicitly synced to a private per-user Firestore profile.
 
