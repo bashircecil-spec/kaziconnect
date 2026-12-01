@@ -44,6 +44,34 @@ document.getElementById("toggleAuthMode").addEventListener("click", () => {
   updateMode();
 });
 
+document.getElementById("forgotPassword").addEventListener("click", async () => {
+  if (!services?.configured) {
+    feedback.textContent = "Configure Firebase before requesting a password reset.";
+    return;
+  }
+
+  const email = document.getElementById("demoEmail").value.trim();
+  if (!email) {
+    feedback.textContent = "Enter the admin email address first.";
+    document.getElementById("demoEmail").focus();
+    return;
+  }
+
+  const button = document.getElementById("forgotPassword");
+  button.disabled = true;
+  feedback.textContent = "";
+  try {
+    await services.authSdk.sendPasswordResetEmail(services.auth, email);
+    feedback.textContent =
+      "If that account exists, Firebase has sent a password-reset link to it. Check your inbox and spam folder.";
+  } catch (error) {
+    console.error("Firebase password reset request failed:", error);
+    showError(error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 document.getElementById("signOutButton").addEventListener("click", async () => {
   if (!services?.configured) return;
   const button = document.getElementById("signOutButton");

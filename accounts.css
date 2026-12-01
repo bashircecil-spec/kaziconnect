@@ -15,5 +15,6 @@
 .role { width:82px;height:28px;flex:0 0 auto;border-radius:20px;display:grid;place-items:center;font-size:10px;font-weight:800; }
 .role.user { background:#edf3f8;color:#55758c; }.role.employer { background:#fbf2df;color:#9a702f; }.role.admin { background:#e7f1ec;color:var(--green-700); }
 .auth-mode-toggle{border:0;background:transparent;color:var(--green-700);font-size:12px;font-weight:700;padding:6px 0}
+.auth-mode-toggle + .auth-mode-toggle{margin-left:8px}
 .security-card { grid-column:1/-1; }.security-card ul { margin:0;padding-left:18px;color:#65736d;line-height:1.9;font-size:13px; }
 @media(max-width:720px){.account-grid{grid-template-columns:1fr}.security-card{grid-column:auto}.account-heading h1{font-size:30px}}
