@@ -268,6 +268,11 @@ menuButton.addEventListener("click", () => {
   const isOpen = mobileNav.classList.toggle("open");
   menuButton.setAttribute("aria-expanded", String(isOpen));
 });
+mobileNav.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element) || !event.target.closest("a")) return;
+  mobileNav.classList.remove("open");
+  menuButton.setAttribute("aria-expanded", "false");
+});
 
 document.getElementById("headerSearch").addEventListener("click", () => {
   searchInput.focus();

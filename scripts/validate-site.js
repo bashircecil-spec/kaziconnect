@@ -12,6 +12,15 @@ const requiredViews = [
   "organizations", "stories", "submission", "automation"
 ];
 const { pageTemplates } = await import("../page-templates.js");
+const expectedDirectoryRoutes = [
+  "index.html", "#opportunities", "index.html?view=advanced-search",
+  "index.html?view=accounts", "index.html?view=applications",
+  "index.html?view=applications#analytics", "index.html?view=applications#alerts",
+  "index.html?view=applications#notifications", "index.html?view=applications#progress",
+  "index.html?view=calendar", "index.html?view=counties", "index.html?view=toolkit",
+  "index.html?view=employer", "index.html?view=launch", "index.html?view=organizations",
+  "index.html?view=stories", "index.html?view=submission", "index.html?view=accessibility"
+];
 
 if (htmlFiles.length !== expectedHtmlFiles.length
   || expectedHtmlFiles.some((file) => !htmlFiles.includes(file))) {
@@ -41,6 +50,16 @@ for (const file of htmlFiles) {
   const content = await readFile(path.join(root, file), "utf8");
   if (!content.includes("<main")) errors.push(`${file}: missing main landmark`);
   if (!content.includes("<title>")) errors.push(`${file}: missing title`);
+
+  if (file === "index.html") {
+    const directoryRoutes = new Set(
+      [...content.matchAll(/<a class="page-directory-link" href="([^"]+)"/g)]
+        .map((match) => match[1])
+    );
+    for (const route of expectedDirectoryRoutes) {
+      if (!directoryRoutes.has(route)) errors.push(`All pages menu is missing ${route}.`);
+    }
+  }
 
   const refs = [...content.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
   for (const ref of refs) {

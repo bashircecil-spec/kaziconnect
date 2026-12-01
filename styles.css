@@ -130,6 +130,16 @@ a { color: inherit; text-decoration: none; }
 .category-card div span { color: #849087; font-size: 12px; margin-top: 4px; }
 .card-arrow { color: #9ba69f; }
 
+.page-directory { padding: 64px 0; background: #f7f8f5; scroll-margin-top: 90px; }
+.page-directory .section-heading { align-items: flex-end; gap: 24px; }
+.page-directory-note { max-width: 390px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.page-directory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.page-directory-link { min-height: 100px; display: flex; flex-direction: column; justify-content: center; gap: 6px; border: 1px solid var(--line); border-radius: 10px; background: white; padding: 16px; transition: .2s ease; }
+.page-directory-link:hover { transform: translateY(-2px); border-color: #aebfb5; box-shadow: 0 8px 20px rgba(31,89,71,.08); }
+.page-directory-link:focus-visible { outline: 3px solid #78a995; outline-offset: 2px; }
+.page-directory-link strong { color: var(--green-900); font-size: 14px; }
+.page-directory-link span { color: var(--muted); font-size: 12px; line-height: 1.45; }
+
 .opportunities-section { background: #f7f8f5; padding: 66px 0 58px; }
 .opportunity-heading { align-items: center; }
 .recently-viewed{margin-bottom:16px;border:1px solid #e1e7e2;border-radius:10px;background:white;padding:14px}.recently-viewed-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.recently-viewed-heading h3{margin:0;font-family:"Manrope",sans-serif;font-size:14px}.recently-viewed-heading button{border:0;background:transparent;color:#748078;font-size:11px;font-weight:700}.recently-viewed-list{display:flex;flex-wrap:wrap;gap:8px}.recently-viewed-list a{max-width:260px;border-radius:8px;background:#f3f7f4;padding:8px 10px;color:var(--green-700);font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -259,6 +269,7 @@ footer { border-top: 1px solid #e9eeea; background: #fbfcfa; }
   .hero-grid { grid-template-columns: 1fr 280px; gap: 30px; }
   .hero h1 { font-size: 48px; }
   .category-grid { grid-template-columns: repeat(2, 1fr); }
+  .page-directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .opportunity-grid { grid-template-columns: repeat(2, 1fr); }
   .trust-grid { gap: 40px; }
   .resource-grid { grid-template-columns: repeat(2, 1fr); }
@@ -281,6 +292,9 @@ footer { border-top: 1px solid #e9eeea; background: #fbfcfa; }
   .location-field { border-bottom: 1px solid var(--line); }
   .search-button { width: 100%; margin-top: 5px; }
   .category-section, .opportunities-section, .trust-section { padding: 48px 0; }
+  .page-directory { padding: 48px 0; }
+  .page-directory .section-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .page-directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section-heading { align-items: flex-start; }
   .section-heading h2, .trust-grid h2 { font-size: 28px; }
   .section-heading > a { display: none; }
@@ -320,6 +334,7 @@ footer { border-top: 1px solid #e9eeea; background: #fbfcfa; }
   .hero h1 { font-size: 38px; }
   .popular-searches { row-gap: 4px; }
   .category-grid { grid-template-columns: 1fr; }
+  .page-directory-grid { grid-template-columns: 1fr; }
   .category-card { grid-template-columns: 48px 1fr 20px; }
   .card-arrow { display: block; }
 }
