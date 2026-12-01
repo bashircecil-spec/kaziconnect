@@ -26,6 +26,7 @@ function showError(error) {
     "auth/invalid-email": "Enter a valid email address.",
     "auth/too-many-requests": "Too many attempts. Wait a while and try again.",
     "auth/operation-not-allowed": "Email/password sign-in is disabled for this Firebase project. Enable it in Firebase Authentication settings.",
+    "auth/unauthorized-domain": "This website domain is not authorized for Firebase Authentication. Add it under Firebase Authentication settings.",
     "auth/network-request-failed": "Could not reach Firebase. Check your internet connection and try again."
   };
   feedback.textContent = messages[error.code] || "Firebase could not complete the request. Check setup and try again.";

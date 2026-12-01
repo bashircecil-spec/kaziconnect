@@ -69,3 +69,15 @@ The worker only performs a health check against approved public RSS, API or site
 - Add App Check, abuse controls, backups, audit logs and monitoring.
 - Configure authorized domains, email templates, privacy notice and retention rules.
 - Review Firebase billing and any third-party service charges.
+
+## 7. Password reset setup and test
+
+The account page requests password-reset emails through Firebase Authentication. Before relying on it:
+
+1. In Firebase Console, open **Authentication → Sign-in method** and enable **Email/Password**.
+2. Under **Authentication → Settings → Authorized domains**, ensure the exact domain used to open KaziConnect is listed, including `kaziconnect-kenya-9d49c.web.app` and any custom domain.
+3. Under **Authentication → Templates**, review the **Password reset** email template and sender details.
+4. Test using an account and inbox you control: open `accounts.html`, enter that account's email, select **Forgot your password?**, then follow the newest email link and set a new password.
+5. Return to the site and sign in with the new password. Never share the reset link; it grants control of the account.
+
+Firebase intentionally gives a generic response so the page does not reveal whether an email address has an account. Check the browser console and Firebase Authentication configuration if a request reports an error.
