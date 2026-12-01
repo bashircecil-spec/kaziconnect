@@ -11,30 +11,60 @@
       "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log"]
     }
   ],
-  "hosting": {
-    "target": "kaziconnect-kenya-9d49c",
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**",
-      "functions/**",
-      "scripts/**",
-      "DEPLOYMENT.md",
-      "firestore.rules",
-      "firestore.indexes.json",
-      "package.json",
-      "package-lock.json"
-    ],
-    "headers": [
-      {
-        "source": "**",
-        "headers": [
-          { "key": "X-Content-Type-Options", "value": "nosniff" },
-          { "key": "X-Frame-Options", "value": "DENY" },
-          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-        ]
-      }
-    ]
-  }
+  "hosting": [
+    {
+      "target": "kaziconnect-kenya-9d49c",
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**",
+        "functions/**",
+        "scripts/**",
+        "DEPLOYMENT.md",
+        "firestore.rules",
+        "firestore.indexes.json",
+        "package.json",
+        "package-lock.json"
+      ],
+      "headers": [
+        {
+          "source": "**",
+          "headers": [
+            { "key": "X-Content-Type-Options", "value": "nosniff" },
+            { "key": "X-Frame-Options", "value": "DENY" },
+            { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+          ]
+        }
+      ]
+    },
+    {
+      "target": "kaziconnect-kenya-656db",
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**",
+        "functions/**",
+        "scripts/**",
+        "DEPLOYMENT.md",
+        "firestore.rules",
+        "firestore.indexes.json",
+        "package.json",
+        "package-lock.json"
+      ],
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "https://kaziconnect-kenya-9d49c.web.app/",
+          "type": 301
+        },
+        {
+          "source": "/:path*",
+          "destination": "https://kaziconnect-kenya-9d49c.web.app/:path",
+          "type": 301
+        }
+      ]
+    }
+  ]
 }
