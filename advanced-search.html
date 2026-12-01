@@ -15,7 +15,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M8 7h7v7H8zm9 0h7v7h-7zM8 16h7v9H8zm9 0h7v9h-7z"/></svg></span><span>KaziConnect <strong>Kenya</strong></span></a>
-      <nav class="desktop-nav"><a class="active" href="advanced-search.html">Search</a><a href="organizations.html">Organizations</a><a href="notifications.html">Notifications</a></nav>
+      <nav class="desktop-nav"><a class="active" href="advanced-search.html">Search</a><a href="organizations.html">Organizations</a><a href="application-dashboard.html#notifications">Notifications</a></nav>
       <div class="header-actions"><a class="button button-outline" href="index.html">Back home</a></div>
     </div>
   </header>
@@ -35,6 +35,8 @@
         <fieldset><legend>Experience level</legend><label><input type="radio" name="experience" value="" checked> Any</label><label><input type="radio" name="experience" value="Entry"> Entry level</label><label><input type="radio" name="experience" value="Graduate"> Graduate</label><label><input type="radio" name="experience" value="Experienced"> Experienced</label></fieldset>
         <button class="button button-outline" type="button" id="clearFilters">Clear filters</button>
         <button class="button button-primary" type="button" id="saveSearch">Save this search</button>
+        <button class="button button-outline" type="button" id="shareSearch">Share search</button>
+        <button class="button button-outline" type="button" id="removeSavedSearch" hidden>Remove saved search</button>
         <p class="saved-search-feedback" id="savedSearchFeedback" role="status" aria-live="polite"></p>
       </aside>
       <section>

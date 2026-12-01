@@ -143,6 +143,28 @@ document.querySelectorAll("[data-status]").forEach((button) => {
 
 document.getElementById("applicationSearch").addEventListener("input", renderApplications);
 
+document.getElementById("exportApplications").addEventListener("click", () => {
+  if (!applications.length) {
+    document.getElementById("applicationStatusNotice").textContent = "There are no applications to export.";
+    return;
+  }
+  const rows = [
+    ["Opportunity", "Organization", "Status", "Application date"],
+    ...applications.map((item) => [item.name, item.organization, item.status, item.date])
+  ];
+  const csv = rows.map((row) =>
+    row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(",")
+  ).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "kaziconnect-applications.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+  document.getElementById("applicationStatusNotice").textContent =
+    "Application history exported as CSV.";
+});
+
 const modal = document.getElementById("applicationModal");
 function openApplicationModal() {
   const now = new Date();
@@ -203,6 +225,42 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") modal.hidden = true;
 });
 
+function activateDashboardTab(tabName, updateUrl) {
+  const tab = document.querySelector(`[data-dashboard-tab="${CSS.escape(tabName)}"]`);
+  const panel = document.querySelector(`[data-dashboard-panel="${CSS.escape(tabName)}"]`);
+  if (!tab || !panel || tab.hidden) return false;
+  document.querySelectorAll("[data-dashboard-tab]").forEach((item) => {
+    const active = item === tab;
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-selected", String(active));
+    item.tabIndex = active ? 0 : -1;
+  });
+  document.querySelectorAll("[data-dashboard-panel]").forEach((item) => {
+    item.hidden = item !== panel;
+  });
+  if (updateUrl) window.history.replaceState({}, "", `${window.location.pathname}${window.location.search}#${tabName}`);
+  return true;
+}
+
+document.querySelectorAll("[data-dashboard-tab]").forEach((tab) => {
+  tab.addEventListener("click", () => activateDashboardTab(tab.dataset.dashboardTab, true));
+  tab.addEventListener("keydown", (event) => {
+    const tabs = [...document.querySelectorAll("[data-dashboard-tab]:not([hidden])")];
+    const currentIndex = tabs.indexOf(tab);
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = tabs.length - 1;
+    else return;
+    event.preventDefault();
+    const nextTab = tabs[nextIndex];
+    activateDashboardTab(nextTab.dataset.dashboardTab, true);
+    nextTab.focus();
+  });
+});
+activateDashboardTab(window.location.hash.slice(1) || "applications", false);
+
 async function start() {
   const statusNotice = document.getElementById("applicationStatusNotice");
   try {
@@ -218,8 +276,17 @@ async function start() {
     }
     services = session.services;
     user = session.user;
+    const analyticsTab = document.querySelector('[data-dashboard-tab="analytics"]');
+    if (analyticsTab) analyticsTab.hidden = session.role !== "admin";
+    const requestedTab = window.location.hash.slice(1) || "applications";
+    const analyticsAccessDenied = requestedTab === "analytics" && session.role !== "admin";
+    if (!activateDashboardTab(requestedTab, false)) {
+      activateDashboardTab("applications", false);
+    }
     await loadApplications();
-    statusNotice.textContent = "Applications are saved privately to your Firebase account.";
+    statusNotice.textContent = analyticsAccessDenied
+      ? "Platform analytics are restricted to administrator accounts."
+      : "Applications are saved privately to your Firebase account.";
     const params = new URLSearchParams(window.location.search);
     const name = params.get("name");
     const organization = params.get("organization");

@@ -2,7 +2,9 @@
 .firebase-notice{margin:0 0 16px;border:1px solid #e6d9b8;border-radius:8px;background:#fbf7e9;color:#7a6232;padding:11px 13px;font-size:12px;line-height:1.5}.firebase-notice.ready{border-color:#cfe0d5;background:#f0f7f2;color:var(--green-800)}.firebase-notice.error{border-color:#e4c4bd;background:#fcf1ee;color:#8b3e2d}
 .engine-signin{margin:-6px 0 16px}.engine-signin:not([hidden]){display:flex}.engine-signin .button{min-height:38px}
 .source-action:disabled,.engine-actions .button:disabled,.source-modal .button:disabled{opacity:.55;cursor:not-allowed}
-.source-row{grid-template-columns:1.7fr 1fr .85fr .8fr .8fr 170px}
+.source-row{min-width:900px;grid-template-columns:1.6fr .8fr .8fr 1fr .7fr .8fr 170px}
+.registry-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.source-mode{color:#65736d;font-size:10px}
 .source-actions{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap}
 .source-actions .source-action{min-width:48px;padding:0 7px}
 .source-actions .source-action.delete-source{border-color:#e4c4bd;color:#8b3e2d}

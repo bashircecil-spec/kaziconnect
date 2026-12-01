@@ -3,6 +3,38 @@ import { getFirebaseSession, firebaseErrorMessage, signInUrl } from "./firebase-
 const form = document.getElementById("submissionForm");
 const submitButton = form.querySelector('button[type="submit"]');
 let session = null;
+const draftKey = "kaziconnect_submission_draft";
+
+function saveDraft() {
+  try {
+    const draft = Object.fromEntries(new FormData(form).entries());
+    draft.confirmation = document.getElementById("confirmation").checked;
+    localStorage.setItem(draftKey, JSON.stringify(draft));
+    document.getElementById("submissionFeedback").textContent = "Draft saved on this device.";
+  } catch (error) {
+    console.warn("Could not save submission draft:", error);
+  }
+}
+
+function restoreDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(draftKey) || "null");
+    if (!draft || typeof draft !== "object") return;
+    Object.entries(draft).forEach(([name, value]) => {
+      if (name === "confirmation") {
+        document.getElementById("confirmation").checked = Boolean(value);
+      } else {
+        const field = form.elements.namedItem(name);
+        if (field) field.value = value;
+      }
+    });
+    document.getElementById("descriptionCount").textContent =
+      `${document.getElementById("description").value.length} / 3000`;
+    document.getElementById("submissionFeedback").textContent = "Saved draft restored.";
+  } catch (error) {
+    console.warn("Could not restore submission draft:", error);
+  }
+}
 
 async function initializeSubmissionAccess() {
   try {
@@ -100,7 +132,11 @@ function validateForm() {
 form.querySelectorAll("input, select, textarea").forEach((field) => {
   field.addEventListener("input", () => {
     if (field.id) setError(field.id, "");
+    saveDraft();
   });
+});
+form.querySelectorAll("select, input[type=\"checkbox\"]").forEach((field) => {
+  field.addEventListener("change", saveDraft);
 });
 
 document.getElementById("description").addEventListener("input", (event) => {
@@ -156,6 +192,7 @@ form.addEventListener("submit", async (event) => {
       data
     );
     form.reset();
+    localStorage.removeItem(draftKey);
     document.getElementById("descriptionCount").textContent = "0 / 3000";
     document.querySelectorAll(".field.invalid").forEach((field) => field.classList.remove("invalid"));
     document.getElementById("submissionFeedback").textContent =
@@ -177,3 +214,4 @@ submitButton.addEventListener("click", (event) => {
 });
 
 initializeSubmissionAccess();
+restoreDraft();

@@ -138,6 +138,10 @@ function renderOpportunities() {
   grid.innerHTML = filtered.map(opportunityCard).join("");
   emptyState.hidden = filtered.length !== 0;
   grid.hidden = filtered.length === 0;
+  const searchStatus = document.getElementById("searchResultStatus");
+  if (searchStatus) {
+    searchStatus.textContent = `${filtered.length} ${filtered.length === 1 ? "opportunity matches" : "opportunities match"} your current search`;
+  }
 
   if (showSavedOnly && filtered.length === 0) {
     emptyState.querySelector("strong").textContent = "No saved opportunities yet";
@@ -246,6 +250,18 @@ menuButton.addEventListener("click", () => {
 document.getElementById("headerSearch").addEventListener("click", () => {
   searchInput.focus();
   document.querySelector(".hero").scrollIntoView({ behavior: "smooth" });
+});
+
+document.addEventListener("keydown", (event) => {
+  const target = event.target;
+  const isTyping = target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement;
+  if (event.key === "/" && !isTyping) {
+    event.preventDefault();
+    searchInput.focus();
+    document.querySelector(".hero").scrollIntoView({ behavior: "smooth" });
+  }
 });
 
 document.querySelectorAll("[data-open-auth]").forEach((button) => {
@@ -977,8 +993,5 @@ document.querySelectorAll("[data-mascot-action]").forEach((button) => {
 });
 
 document.getElementById("loadMore").addEventListener("click", () => {
-  const toast=document.getElementById("celebrationToast");
-  toast.hidden=false;
-  requestAnimationFrame(()=>toast.classList.add("show"));
-  setTimeout(()=>{toast.classList.remove("show");setTimeout(()=>toast.hidden=true,250)},2600);
+  window.location.href = "advanced-search.html";
 });

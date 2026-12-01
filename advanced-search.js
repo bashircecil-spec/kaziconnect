@@ -67,8 +67,23 @@ function readSavedSearch() {
 }
 
 function restoreSavedSearch() {
+  const params = new URLSearchParams(window.location.search);
+  if ([...params.keys()].length) {
+    document.getElementById("keywordFilter").value = params.get("keyword") || "";
+    document.getElementById("categoryFilter").value = params.get("category") || "";
+    document.getElementById("locationFilter").value = params.get("location") || "";
+    document.getElementById("typeFilter").value = params.get("type") || "";
+    document.getElementById("sortResults").value = params.get("sort") || "relevance";
+    const experience = params.get("experience");
+    const experienceRadio = document.querySelector(
+      `input[name="experience"][value="${CSS.escape(experience || "")}"]`
+    );
+    if (experienceRadio) experienceRadio.checked = true;
+  }
   const saved = readSavedSearch();
+  if ([...params.keys()].length) return;
   if (!saved || typeof saved !== "object") return;
+  document.getElementById("removeSavedSearch").hidden = false;
   document.getElementById("keywordFilter").value = saved.keyword || "";
   document.getElementById("categoryFilter").value = saved.category || "";
   document.getElementById("locationFilter").value = saved.location || "";
@@ -94,9 +109,9 @@ function updateSavedSearchAlert(resultCount) {
     previousCount = 0;
   }
   if (resultCount !== previousCount) {
-    feedback.textContent = `Saved-search update: ${resultCount} matching opportunity${resultCount === 1 ? "" : "ies"} now.`;
+    feedback.textContent = `Saved-search update: ${resultCount} matching ${resultCount === 1 ? "opportunity" : "opportunities"} now.`;
   } else {
-    feedback.textContent = `Saved search: ${resultCount} matching opportunity${resultCount === 1 ? "" : "ies"}.`;
+    feedback.textContent = `Saved search: ${resultCount} matching ${resultCount === 1 ? "opportunity" : "opportunities"}.`;
   }
 }
 
@@ -119,6 +134,39 @@ function saveCurrentSearch() {
     console.error("Could not save search:", error);
     document.getElementById("savedSearchFeedback").textContent =
       "The search could not be saved in this browser.";
+  }
+  document.getElementById("removeSavedSearch").hidden = false;
+}
+
+function currentSearchState() {
+  return {
+    keyword: document.getElementById("keywordFilter").value.trim(),
+    category: document.getElementById("categoryFilter").value,
+    location: document.getElementById("locationFilter").value,
+    type: document.getElementById("typeFilter").value,
+    experience: document.querySelector('input[name="experience"]:checked').value,
+    sort: document.getElementById("sortResults").value
+  };
+}
+
+async function shareCurrentSearch() {
+  const state = currentSearchState();
+  const params = new URLSearchParams();
+  Object.entries(state).forEach(([key, value]) => {
+    if (value) params.set(key, value);
+  });
+  const url = `${window.location.origin}${window.location.pathname}${params.size ? `?${params}` : ""}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "KaziConnect opportunity search", url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    document.getElementById("savedSearchFeedback").textContent = "Search link copied to the clipboard.";
+  } catch (error) {
+    if (error?.name !== "AbortError") {
+      document.getElementById("savedSearchFeedback").textContent = "Could not share this search.";
+    }
   }
 }
 
@@ -162,10 +210,18 @@ document.getElementById("clearFilters").addEventListener("click", () => {
   document.getElementById("locationFilter").value = "";
   document.getElementById("typeFilter").value = "";
   document.querySelector('input[name="experience"][value=""]').checked = true;
+  window.history.replaceState({}, "", window.location.pathname);
   renderResults();
 });
 
 document.getElementById("saveSearch").addEventListener("click", saveCurrentSearch);
+document.getElementById("shareSearch").addEventListener("click", shareCurrentSearch);
+document.getElementById("removeSavedSearch").addEventListener("click", () => {
+  localStorage.removeItem(savedSearchKey);
+  localStorage.removeItem(savedSearchResultsKey);
+  document.getElementById("removeSavedSearch").hidden = true;
+  document.getElementById("savedSearchFeedback").textContent = "Saved search removed.";
+});
 
 restoreSavedSearch();
 renderResults();

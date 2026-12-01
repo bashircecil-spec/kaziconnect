@@ -7,9 +7,11 @@
   "main": "index.js",
   "scripts": {
     "grant-admin": "node scripts/grant-admin.cjs",
-    "grant-employer": "node scripts/grant-employer.cjs"
+    "grant-employer": "node scripts/grant-employer.cjs",
+    "test": "node --test"
   },
   "dependencies": {
+    "fast-xml-parser": "^5.12.1",
     "firebase-admin": "^14.5.1",
     "firebase-functions": "^7.4.0"
   }

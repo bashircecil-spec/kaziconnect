@@ -21,7 +21,7 @@
       <nav class="desktop-nav">
         <a href="admin-dashboard.html">Overview</a>
         <a class="active" href="automation-center.html">Automation</a>
-        <a href="analytics.html">Analytics</a>
+        <a href="application-dashboard.html#analytics">Analytics</a>
       </nav>
       <div class="header-actions"><span class="engine-status" role="status"><i></i>Connecting…</span></div>
     </div>
@@ -33,7 +33,8 @@
         <div><span class="section-kicker">KaziConnect Autonomous Opportunity Engine</span><h1>Automation control center</h1></div>
         <div class="engine-actions">
           <button class="button button-outline" type="button" id="pauseEngine">Pause engine</button>
-          <button class="button button-primary" type="button" id="runDiscovery">Run source health check</button>
+          <button class="button button-outline" type="button" id="runHealthCheck">Check sources</button>
+          <button class="button button-primary" type="button" id="runDiscovery">Run job discovery</button>
         </div>
       </div>
 
@@ -43,8 +44,11 @@
 
       <section class="engine-section">
         <div class="panel-toolbar">
-          <div><strong>Source Registry</strong><p>Approved monitoring sources</p></div>
-          <button class="button button-outline" type="button" id="addSource">+ Add source</button>
+          <div><strong>Source Registry</strong><p>Curated job boards and employer career sites. Imported sources need administrator approval before checks.</p></div>
+          <div class="registry-actions">
+            <button class="button button-outline" type="button" id="importJobSources" hidden>Import curated job sources</button>
+            <button class="button button-outline" type="button" id="addSource">+ Add source</button>
+          </div>
         </div>
         <div class="source-table" id="sourceTable"></div>
       </section>
@@ -66,8 +70,9 @@
           <div class="panel-toolbar"><div><strong>Review &amp; safety rules</strong><p>Clear safeguards for every monitored source</p></div></div>
           <div class="policy-list">
             <article class="policy-row"><span class="policy-mark" aria-hidden="true">01</span><div><strong>Administrator approval comes first</strong><p>New sources stay unapproved and are not checked until an administrator reviews them.</p></div><b>Enforced</b></article>
-            <article class="policy-row"><span class="policy-mark" aria-hidden="true">02</span><div><strong>Checks do not publish opportunities</strong><p>Health checks only test whether an approved public feed responds. They do not verify listings.</p></div><b>Enforced</b></article>
-            <article class="policy-row"><span class="policy-mark" aria-hidden="true">03</span><div><strong>People review listings before publication</strong><p>Automatic publishing is unavailable. Review submissions in the admin dashboard before they go live.</p></div><a href="admin-dashboard.html">Open review queue</a></article>
+            <article class="policy-row"><span class="policy-mark" aria-hidden="true">02</span><div><strong>RSS and Atom discovery only</strong><p>Career websites, APIs and sitemaps are health-checked but are not parsed. The engine does not scrape pages or bypass access controls.</p></div><b>Enforced</b></article>
+            <article class="policy-row"><span class="policy-mark" aria-hidden="true">03</span><div><strong>Automatic publishing is separately opted in</strong><p>Only explicitly opted-in RSS sources and fresh, complete listings with a valid HTTPS application link and future deadline can publish automatically.</p></div><b>Guarded</b></article>
+            <article class="policy-row"><span class="policy-mark" aria-hidden="true">04</span><div><strong>Uncertain listings go to review</strong><p>Incomplete, stale, expired, duplicate or untrusted candidates are never auto-published.</p></div><a href="admin-dashboard.html#discoveryQueue">Open discovery review queue</a></article>
           </div>
         </section>
 
@@ -88,13 +93,17 @@
         <input id="sourceId" type="hidden">
         <label for="sourceName">Source name</label>
         <input id="sourceName" type="text" required maxlength="100" placeholder="Organization or website name">
-        <label for="sourceUrl">RSS, API, or sitemap URL</label>
-        <input id="sourceUrl" type="url" required placeholder="https://example.org/jobs.xml">
+        <label for="sourceUrl">Public RSS, API, sitemap, or careers-site URL</label>
+        <input id="sourceUrl" type="url" required maxlength="2048" placeholder="https://organization.example/careers">
         <label for="sourceMethod">Access method</label>
-        <select id="sourceMethod"><option value="rss">RSS or public feed</option><option value="sitemap">Sitemap</option><option value="api">Public API</option></select>
+        <select id="sourceMethod"><option value="rss">RSS or public feed</option><option value="sitemap">Sitemap</option><option value="api">Public API</option><option value="website">Jobs or careers website (health check only)</option></select>
         <label class="source-enabled-control" for="sourceEnabled">
           <input id="sourceEnabled" type="checkbox" checked>
           <span><strong>Enable source</strong><small>Disabled sources are never included in health checks.</small></span>
+        </label>
+        <label class="source-enabled-control" for="sourceAutoPublish">
+          <input id="sourceAutoPublish" type="checkbox">
+          <span><strong>Allow eligible RSS listings to auto-publish</strong><small>Requires separate source approval. Changing the feed URL or method clears both permissions. Incomplete or uncertain listings remain in admin review.</small></span>
         </label>
         <p class="report-feedback" id="sourceFeedback" aria-live="polite"></p>
         <button class="button button-primary" id="saveSource" type="submit">Save source</button>

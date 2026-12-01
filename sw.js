@@ -1,4 +1,4 @@
-const CACHE_NAME = "kaziconnect-shell-v1";
+const CACHE_NAME = "kaziconnect-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

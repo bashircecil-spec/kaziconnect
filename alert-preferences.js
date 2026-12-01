@@ -10,6 +10,7 @@ async function loadPreferences() {
   const saved = snapshot.exists() ? snapshot.data() : { email: user.email };
   document.getElementById("alertEmail").value = saved.email || user.email || "";
   document.getElementById("alertFrequency").value = saved.frequency || "daily";
+  document.getElementById("browserAlerts").checked = Boolean(saved.browserAlerts);
   document.querySelectorAll("#alertCategories input").forEach((checkbox) => {
     checkbox.checked = (saved.categories || ["Jobs"]).includes(checkbox.value);
   });
@@ -21,6 +22,7 @@ form.addEventListener("submit", async (event) => {
   const frequency = document.getElementById("alertFrequency").value;
   const categories = [...document.querySelectorAll("#alertCategories input:checked")]
     .map((checkbox) => checkbox.value);
+  const browserAlerts = document.getElementById("browserAlerts").checked;
   const feedback = document.getElementById("alertFeedback");
 
   if (!email) {
@@ -35,9 +37,16 @@ form.addEventListener("submit", async (event) => {
   const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
   try {
+    if (browserAlerts && "Notification" in window && Notification.permission !== "granted") {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        document.getElementById("browserAlerts").checked = false;
+        throw new Error("Browser notification permission was not granted.");
+      }
+    }
     await services.firestoreSdk.setDoc(
       services.firestoreSdk.doc(services.db, "alertPreferences", user.uid),
-      { email, frequency, categories, updatedAt: services.firestoreSdk.serverTimestamp() }
+      { email, frequency, categories, browserAlerts, updatedAt: services.firestoreSdk.serverTimestamp() }
     );
     feedback.textContent = "Alert preferences saved to your Firebase account.";
   } catch (error) {

@@ -19,7 +19,6 @@
       </a>
       <nav class="desktop-nav">
         <a href="index.html#opportunities">Find opportunities</a>
-        <a href="alert-preferences.html">My alerts</a>
         <a class="active" href="application-dashboard.html">My applications</a>
       </nav>
       <div class="header-actions"><a class="button button-outline" href="submit-opportunity.html">Submit opportunity</a></div>
@@ -30,14 +29,28 @@
     <div class="container dashboard-shell">
       <aside class="dashboard-sidebar">
         <span class="dashboard-label">My KaziConnect</span>
-        <a class="dashboard-nav active" href="application-dashboard.html">
+        <div class="dashboard-tab-list" role="tablist" aria-label="Dashboard sections">
+        <button id="dashboard-tab-applications" class="dashboard-nav active" type="button" data-dashboard-tab="applications" role="tab" aria-selected="true" aria-controls="dashboard-applications">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
           Applications
-        </a>
-        <a class="dashboard-nav" href="alert-preferences.html">
+        </button>
+        <button id="dashboard-tab-alerts" class="dashboard-nav" type="button" data-dashboard-tab="alerts" role="tab" aria-selected="false" aria-controls="dashboard-alerts" tabindex="-1">
           <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>
           Opportunity alerts
-        </a>
+        </button>
+        <button id="dashboard-tab-notifications" class="dashboard-nav" type="button" data-dashboard-tab="notifications" role="tab" aria-selected="false" aria-controls="dashboard-notifications" tabindex="-1">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>
+          Notifications
+        </button>
+        <button id="dashboard-tab-progress" class="dashboard-nav" type="button" data-dashboard-tab="progress" role="tab" aria-selected="false" aria-controls="dashboard-progress" tabindex="-1">
+          <svg viewBox="0 0 24 24"><path d="m4 16 5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>
+          Career progress
+        </button>
+        <button id="dashboard-tab-analytics" class="dashboard-nav" type="button" data-dashboard-tab="analytics" role="tab" aria-selected="false" aria-controls="dashboard-analytics" tabindex="-1" hidden>
+          <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+          Platform analytics
+        </button>
+        </div>
         <a class="dashboard-nav" href="index.html">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
           Find opportunities
@@ -48,29 +61,106 @@
         </a>
       </aside>
 
-      <section class="dashboard-content">
-        <div class="dashboard-heading">
-          <div><span class="section-kicker">Personal dashboard</span><h1>My applications</h1></div>
-          <button class="button button-primary" type="button" id="openApplicationModal">+ Add application</button>
-        </div>
-
-        <p id="applicationStatusNotice" role="status" aria-live="polite"></p>
-        <div class="stat-grid" id="applicationStats"></div>
-
-        <div class="dashboard-panel">
-          <div class="panel-toolbar">
-            <div class="status-tabs" role="group" aria-label="Application status filters">
-              <button class="active" type="button" data-status="All">All</button>
-              <button type="button" data-status="Applied">Applied</button>
-              <button type="button" data-status="Interview">Interview</button>
-              <button type="button" data-status="Offer">Offer</button>
-              <button type="button" data-status="Rejected">Rejected</button>
+      <div class="dashboard-content">
+        <section class="dashboard-section" id="dashboard-applications" data-dashboard-panel="applications" role="tabpanel" aria-labelledby="dashboard-tab-applications" tabindex="0">
+          <div class="dashboard-heading">
+            <div><span class="section-kicker">Personal dashboard</span><h1>My applications</h1></div>
+            <div>
+              <button class="button button-outline" type="button" id="exportApplications">Export CSV</button>
+              <button class="button button-primary" type="button" id="openApplicationModal">+ Add application</button>
             </div>
-            <input class="dashboard-search" id="applicationSearch" type="search" placeholder="Search applications" aria-label="Search applications">
           </div>
-          <div class="application-list" id="applicationList" aria-live="polite"></div>
-        </div>
-      </section>
+          <p id="applicationStatusNotice" role="status" aria-live="polite"></p>
+          <div class="stat-grid" id="applicationStats"></div>
+
+          <div class="dashboard-panel">
+            <div class="panel-toolbar">
+              <div class="status-tabs" role="group" aria-label="Application status filters">
+                <button class="active" type="button" data-status="All">All</button>
+                <button type="button" data-status="Applied">Applied</button>
+                <button type="button" data-status="Interview">Interview</button>
+                <button type="button" data-status="Offer">Offer</button>
+                <button type="button" data-status="Rejected">Rejected</button>
+              </div>
+              <input class="dashboard-search" id="applicationSearch" type="search" placeholder="Search applications" aria-label="Search applications">
+            </div>
+            <div class="application-list" id="applicationList" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="dashboard-section" id="dashboard-alerts" data-dashboard-panel="alerts" role="tabpanel" aria-labelledby="dashboard-tab-alerts" tabindex="0" hidden>
+          <div class="dashboard-heading"><div><span class="section-kicker">Personal dashboard</span><h1>Opportunity alerts</h1></div></div>
+          <p id="alertFeedback" role="status" aria-live="polite"></p>
+          <div class="dashboard-panel alert-panel">
+            <form id="alertForm" class="alert-form">
+              <section>
+                <h2>Alert setup</h2>
+                <p>Preferences sync to your Firebase account. Automated email and push delivery are not enabled yet.</p>
+                <label for="alertEmail">Email address</label>
+                <input id="alertEmail" type="email" placeholder="you@example.com">
+                <label for="alertFrequency">How often?</label>
+                <select id="alertFrequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="urgent">Only when deadlines close soon</option></select>
+                <label class="browser-alert-toggle"><input id="browserAlerts" type="checkbox"> Enable browser notifications on this device</label>
+              </section>
+              <section>
+                <h2>Categories</h2>
+                <div class="alert-category-grid" id="alertCategories">
+                  <label><input type="checkbox" value="Jobs" checked> Jobs</label>
+                  <label><input type="checkbox" value="Internships"> Internships</label>
+                  <label><input type="checkbox" value="Scholarships"> Scholarships</label>
+                  <label><input type="checkbox" value="Remote work"> Remote work</label>
+                  <label><input type="checkbox" value="Training"> Free training</label>
+                  <label><input type="checkbox" value="Funding"> Grants and funding</label>
+                </div>
+              </section>
+              <div class="alert-actions"><button class="button button-primary" type="submit">Save alert preferences</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="dashboard-section" id="dashboard-notifications" data-dashboard-panel="notifications" role="tabpanel" aria-labelledby="dashboard-tab-notifications" tabindex="0" hidden>
+          <div class="dashboard-heading"><div><span class="section-kicker">Updates</span><h1>Notifications</h1></div><button class="button button-outline" type="button" id="markAllRead">Mark all as read</button></div>
+          <p id="notificationStatus" role="status" aria-live="polite"></p>
+          <div class="dashboard-panel"><div class="panel-toolbar"><strong>Recent activity</strong><span id="unreadCount">0 unread</span></div><div class="notification-list" id="notificationList"></div></div>
+        </section>
+
+        <section class="dashboard-section" id="dashboard-progress" data-dashboard-panel="progress" role="tabpanel" aria-labelledby="dashboard-tab-progress" tabindex="0" hidden>
+          <div class="next-heading">
+            <div><span class="section-kicker">Personal progress</span><h1>Your next step</h1><p>A small, practical plan based on where you are today.</p></div>
+            <div class="streak-card"><span>Current streak</span><strong><b id="streakCount">1</b> day</strong><div id="streakDots"></div></div>
+          </div>
+          <p class="section-kicker" id="nextStepStatus" role="status">Loading your progress…</p>
+          <div class="next-layout">
+            <section class="plan-panel">
+              <h2>Build your plan</h2>
+              <form id="nextStepForm">
+                <label for="careerGoal">What do you want to achieve?</label>
+                <select id="careerGoal"><option value="job">Find a job</option><option value="internship">Get an internship or attachment</option><option value="scholarship">Find education funding</option><option value="skills">Build practical skills</option></select>
+                <label for="careerStage">Which best describes you?</label>
+                <select id="careerStage"><option value="student">Student</option><option value="graduate">Recent graduate</option><option value="jobseeker">Job seeker</option><option value="worker">Working professional</option></select>
+                <button class="button button-primary" type="submit">Create my plan</button>
+              </form>
+              <div class="plan-output" id="planOutput" aria-live="polite"></div>
+            </section>
+            <aside class="achievement-panel">
+              <h2>Achievements</h2>
+              <div class="achievement-grid" id="achievementGrid"></div>
+              <button class="button button-outline" type="button" id="dailyCheckIn">Complete today's check-in</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="dashboard-section analytics-shell" id="dashboard-analytics" data-dashboard-panel="analytics" role="tabpanel" aria-labelledby="dashboard-tab-analytics" tabindex="0" hidden>
+          <div class="dashboard-heading"><div><span class="section-kicker">Administration</span><h1>Platform analytics</h1></div></div>
+          <p id="analyticsStatus" role="status"></p>
+          <div class="stat-grid" id="analyticsStats"></div>
+          <div class="analytics-grid">
+            <article class="analytics-card"><div class="analytics-card-heading"><h2>Activity data</h2><span>Firebase events only</span></div><div class="bar-chart" id="trendChart"></div></article>
+            <article class="analytics-card"><div class="analytics-card-heading"><h2>Published listings by category</h2><span>Current snapshot</span></div><div class="category-bars" id="categoryChart"></div></article>
+          </div>
+          <div class="dashboard-panel analytics-table"><div class="panel-toolbar"><strong>Recent recorded activity</strong><span id="analyticsEventCount">0 events</span></div><div id="analyticsEvents"></div></div>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -94,5 +184,9 @@
   </div>
 
   <script type="module" src="application-dashboard.js"></script>
+  <script type="module" src="alert-preferences.js"></script>
+  <script type="module" src="notifications.js"></script>
+  <script type="module" src="next-step.js"></script>
+  <script type="module" src="analytics.js"></script>
 </body>
 </html>

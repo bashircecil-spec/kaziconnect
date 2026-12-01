@@ -59,7 +59,11 @@ Scheduled Cloud Functions use Cloud Scheduler and may require the Blaze billing 
 
 ## 5. Opportunity discovery safety
 
-The worker only performs a health check against approved public RSS, API or sitemap URLs. It does not scrape pages, bypass access controls, extract copyrighted listing text, or publish opportunities. The administrator control can pause scheduled health checks. Add an extraction pipeline only after checking each source's terms and access permissions. Unknown sources require admin review.
+The daily worker health-checks approved public sources and discovers listings from approved RSS/Atom feeds only. Public APIs and sitemaps are health-checked but are not parsed until a source-specific response mapping is implemented. The worker does not crawl general websites, bypass access controls, or copy full listing descriptions.
+
+Each RSS source has a separate `autoPublishApproved` administrator opt-in. Automatic publication is limited to items with a recognized category, employer, location, HTTPS application link, a posting date no older than 30 days, and a future deadline. Items that miss any check are stored in `opportunityCandidates` for admin review; duplicates do not publish again. Manually reviewing a candidate requires verifying the employer, original listing, deadline and permission to use the source. Published discovery records link to the original listing and carry no copied description.
+
+The Automation Center's **Run job discovery** action runs the same guarded worker immediately. Its pause control disables scheduled health checks and discovery. Keep the existing daily schedule in mind when reviewing Firebase/Cloud Scheduler usage; source scanning may incur normal project usage charges.
 
 ## 6. Before public launch
 

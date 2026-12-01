@@ -32,16 +32,37 @@ function initials(value) {
   return value.split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
 }
 
+function safeHttpsUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 async function loadAdminData() {
   const { db, firestoreSdk } = services;
-  const [submissionSnapshot, reportSnapshot, opportunitySnapshot] = await Promise.all([
+  const [submissionSnapshot, reportSnapshot, opportunitySnapshot, candidateSnapshot] = await Promise.all([
     firestoreSdk.getDocs(firestoreSdk.collection(db, "employerSubmissions")),
     firestoreSdk.getDocs(firestoreSdk.collection(db, "reports")),
-    firestoreSdk.getDocs(firestoreSdk.collection(db, "opportunities"))
+    firestoreSdk.getDocs(firestoreSdk.collection(db, "opportunities")),
+    firestoreSdk.getDocs(firestoreSdk.query(
+      firestoreSdk.collection(db, "opportunityCandidates"),
+      firestoreSdk.where("candidateStatus", "==", "review"),
+      firestoreSdk.limit(100)
+    ))
   ]);
   const submissions = submissionSnapshot.docs.map((document) => ({ id: document.id, ...document.data() }));
   const reports = reportSnapshot.docs.map((document) => ({ id: document.id, ...document.data() }));
   const opportunities = opportunitySnapshot.docs.map((document) => ({ id: document.id, ...document.data() }));
+  const candidates = candidateSnapshot.docs
+    .map((document) => ({ id: document.id, ...document.data() }))
+    .sort((a, b) => {
+      const first = a.discoveredAt?.toMillis?.() || 0;
+      const second = b.discoveredAt?.toMillis?.() || 0;
+      return second - first;
+    });
   const pendingSubmissions = submissions.filter((item) => item.status === "pending");
   const pendingReports = reports.filter((item) => item.status === "pending");
   const publishedOpportunities = opportunities.filter((item) => item.listingStatus === "active");
@@ -50,8 +71,37 @@ async function loadAdminData() {
     <article class="stat-card active-stat"><span>Pending submissions</span><strong>${pendingSubmissions.length}</strong></article>
     <article class="stat-card"><span>Published opportunities</span><strong>${publishedOpportunities.length}</strong></article>
     <article class="stat-card"><span>Reports awaiting review</span><strong>${pendingReports.length}</strong></article>
-    <article class="stat-card"><span>Reviewed submissions</span><strong>${submissions.length - pendingSubmissions.length}</strong></article>
+    <article class="stat-card"><span>Discovered listings to review</span><strong>${candidates.length}</strong></article>
   `;
+
+  document.getElementById("candidateCount").textContent =
+    `${candidates.length} awaiting review`;
+  document.getElementById("candidateList").innerHTML = candidates.length
+    ? candidates.map((item) => {
+      const listingUrl = safeHttpsUrl(item.applyUrl);
+      const sourceUrl = safeHttpsUrl(item.sourceUrl);
+      const reasons = Array.isArray(item.autoPublishReasons) ? item.autoPublishReasons : [];
+      return `
+        <article class="candidate-row">
+          <div>
+            <h3>${escapeHtml(item.title || "Untitled feed item")}</h3>
+            <p class="candidate-meta">${escapeHtml(item.organization || "Organization not found")} · ${escapeHtml(item.category || "Category unclear")} · ${escapeHtml(item.location || "Location not found")} · ${formatDate(item.publishedAt)}</p>
+            <p class="candidate-meta">Source: ${escapeHtml(item.sourceName || "Unknown source")} · Deadline: ${escapeHtml(item.deadline || "Not specified")}</p>
+            ${reasons.length
+              ? `<p class="candidate-reasons">Review flags: ${escapeHtml(reasons.join(" "))}</p>`
+              : ""}
+            <div class="candidate-links">
+              ${listingUrl ? `<a href="${escapeHtml(listingUrl)}" target="_blank" rel="noopener noreferrer">Open listing</a>` : ""}
+              ${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source feed</a>` : ""}
+            </div>
+          </div>
+          <div class="candidate-actions">
+            <button class="button button-primary" type="button" data-publish-candidate="${escapeHtml(item.id)}">Verify &amp; publish</button>
+            <button class="remove-application" type="button" data-reject-candidate="${escapeHtml(item.id)}" aria-label="Reject discovered listing">×</button>
+          </div>
+        </article>`;
+    }).join("")
+    : '<div class="application-empty">No discovered listings are waiting for review.</div>';
 
   document.getElementById("submissionCount").textContent =
     `${submissions.length} submission${submissions.length === 1 ? "" : "s"}`;
@@ -91,6 +141,107 @@ async function loadAdminData() {
   document.querySelectorAll("[data-review-report]").forEach((button) => {
     button.addEventListener("click", () => markReportReviewed(button.dataset.reviewReport, button));
   });
+  document.querySelectorAll("[data-publish-candidate]").forEach((button) => {
+    button.addEventListener("click", () => publishDiscoveryCandidate(button.dataset.publishCandidate, button));
+  });
+  document.querySelectorAll("[data-reject-candidate]").forEach((button) => {
+    button.addEventListener("click", () => rejectDiscoveryCandidate(button.dataset.rejectCandidate, button));
+  });
+}
+
+async function publishDiscoveryCandidate(id, button) {
+  if (!window.confirm("Verify the employer, official listing link, deadline and source terms before publishing. Publish this discovered opportunity now?")) return;
+  button.disabled = true;
+  try {
+    const { db, firestoreSdk } = services;
+    const candidateRef = firestoreSdk.doc(db, "opportunityCandidates", id);
+    const opportunityId = `discovery-${id}`;
+    const opportunityRef = firestoreSdk.doc(db, "opportunities", opportunityId);
+    await firestoreSdk.runTransaction(db, async (transaction) => {
+      const candidateSnapshot = await transaction.get(candidateRef);
+      if (!candidateSnapshot.exists() || candidateSnapshot.data().candidateStatus !== "review") {
+        throw new Error("This discovery candidate is no longer awaiting review.");
+      }
+
+      const candidate = candidateSnapshot.data();
+      const title = String(candidate.title || "").trim();
+      const organization = String(candidate.organization || "").trim();
+      const applyUrl = safeHttpsUrl(candidate.applyUrl);
+      const sourceUrl = safeHttpsUrl(candidate.sourceUrl);
+      if (!title || !organization || !applyUrl || !sourceUrl) {
+        throw new Error("The candidate needs a title, organization, HTTPS application link and HTTPS source feed before it can be published.");
+      }
+      if (candidate.deadline && Number.isNaN(Date.parse(candidate.deadline))) {
+        throw new Error("The candidate deadline is invalid. Reject it or correct the source data before publishing.");
+      }
+      if (candidate.deadline
+        && new Date(candidate.deadline).toISOString().slice(0, 10) < new Date().toISOString().slice(0, 10)) {
+        throw new Error("This listing deadline has passed. Reject it instead of publishing it.");
+      }
+      if ((await transaction.get(opportunityRef)).exists()) {
+        throw new Error("This candidate has already been published or its listing ID is in use.");
+      }
+
+      const category = normalizedCategory(candidate.category || "Other opportunity");
+      transaction.set(opportunityRef, {
+        title,
+        organization,
+        category,
+        location: candidate.location || "Not specified",
+        type: category,
+        deadline: candidate.deadline
+          ? `Closes ${new Date(candidate.deadline).toLocaleDateString("en-KE")}`
+          : "Not specified",
+        deadlineDate: candidate.deadline || "",
+        initials: initials(organization),
+        accent: category === "Scholarships" ? "gold" : category === "Remote" ? "purple" : "green",
+        source: candidate.sourceName || "Administrator-reviewed feed listing",
+        sourceUrl,
+        description: "See the official listing for full opportunity details and application instructions.",
+        requirements: [],
+        applyUrl,
+        featured: false,
+        experience: "Entry",
+        keywords: `${title} ${organization} ${candidate.location || ""} ${category}`,
+        listingStatus: "active",
+        verificationStatus: "admin-reviewed",
+        publishedAt: firestoreSdk.serverTimestamp(),
+        createdAt: firestoreSdk.serverTimestamp(),
+        discoveryId: id
+      });
+      transaction.update(candidateRef, {
+        candidateStatus: "published",
+        opportunityId,
+        reviewedBy: adminUser.uid,
+        reviewedAt: firestoreSdk.serverTimestamp()
+      });
+    });
+    await loadAdminData();
+  } catch (error) {
+    console.error("Could not publish discovery candidate:", error);
+    button.disabled = false;
+    window.alert(firebaseErrorMessage(error));
+  }
+}
+
+async function rejectDiscoveryCandidate(id, button) {
+  if (!window.confirm("Reject this discovery candidate? It will stay in the review history and will not be published.")) return;
+  button.disabled = true;
+  try {
+    await services.firestoreSdk.updateDoc(
+      services.firestoreSdk.doc(services.db, "opportunityCandidates", id),
+      {
+        candidateStatus: "rejected",
+        reviewedBy: adminUser.uid,
+        reviewedAt: services.firestoreSdk.serverTimestamp()
+      }
+    );
+    await loadAdminData();
+  } catch (error) {
+    console.error("Could not reject discovery candidate:", error);
+    button.disabled = false;
+    window.alert(firebaseErrorMessage(error));
+  }
 }
 
 async function publishSubmission(id, button) {
