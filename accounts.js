@@ -24,7 +24,9 @@ function showError(error) {
     "auth/email-already-in-use": "An account already uses this email.",
     "auth/weak-password": "Choose a stronger password with at least 8 characters.",
     "auth/invalid-email": "Enter a valid email address.",
-    "auth/too-many-requests": "Too many attempts. Wait a while and try again."
+    "auth/too-many-requests": "Too many attempts. Wait a while and try again.",
+    "auth/operation-not-allowed": "Email/password sign-in is disabled for this Firebase project. Enable it in Firebase Authentication settings.",
+    "auth/network-request-failed": "Could not reach Firebase. Check your internet connection and try again."
   };
   feedback.textContent = messages[error.code] || "Firebase could not complete the request. Check setup and try again.";
 }
@@ -50,25 +52,40 @@ document.getElementById("forgotPassword").addEventListener("click", async () => 
     return;
   }
 
-  const email = document.getElementById("demoEmail").value.trim();
+  const emailInput = document.getElementById("demoEmail");
+  const email = emailInput.value.trim();
   if (!email) {
     feedback.textContent = "Enter the admin email address first.";
-    document.getElementById("demoEmail").focus();
+    emailInput.focus();
+    return;
+  }
+  emailInput.value = email;
+  if (!emailInput.checkValidity()) {
+    emailInput.reportValidity();
+    feedback.textContent = "Enter a valid email address for the account.";
     return;
   }
 
   const button = document.getElementById("forgotPassword");
+  const originalLabel = button.textContent;
   button.disabled = true;
+  button.textContent = "Sending reset link...";
   feedback.textContent = "";
   try {
     await services.authSdk.sendPasswordResetEmail(services.auth, email);
     feedback.textContent =
-      "If that account exists, Firebase has sent a password-reset link to it. Check your inbox and spam folder.";
+      "If this email belongs to an account, Firebase sent a reset link. Check your inbox and spam folder, follow the link to choose a new password, then return here to sign in.";
   } catch (error) {
     console.error("Firebase password reset request failed:", error);
-    showError(error);
+    if (error.code === "auth/user-not-found") {
+      feedback.textContent =
+        "If this email belongs to an account, Firebase sent a reset link. Check your inbox and spam folder.";
+    } else {
+      showError(error);
+    }
   } finally {
     button.disabled = false;
+    button.textContent = originalLabel;
   }
 });
 
