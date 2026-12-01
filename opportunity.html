@@ -50,9 +50,11 @@
             <div>
               <strong id="detailsOrganization">Organization</strong>
               <span id="detailsSource">Official source not specified</span>
+              <a id="organizationProfileLink" href="organizations.html" hidden>View organization profile</a>
             </div>
           </div>
           <div class="details-meta" id="detailsMeta"></div>
+          <div class="details-trust" id="detailsTrust"></div>
         </section>
 
         <section class="detail-section">
@@ -104,6 +106,21 @@
           <svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19ZM12 9v5M12 18h.01"/></svg>
           Report suspicious opportunity
         </button>
+        <form class="detail-report-form" id="detailReportForm" hidden>
+          <label for="detailReportReason">Why are you reporting this listing?</label>
+          <select id="detailReportReason" required>
+            <option value="">Choose a reason</option>
+            <option value="Suspicious or fraudulent">Suspicious or fraudulent</option>
+            <option value="Incorrect information">Incorrect information</option>
+            <option value="Deadline has passed">Deadline has passed</option>
+            <option value="Unsafe application link">Unsafe application link</option>
+            <option value="Other">Other</option>
+          </select>
+          <label for="detailReportDetails">Additional details (optional)</label>
+          <textarea id="detailReportDetails" rows="3" maxlength="600" placeholder="Do not include passwords, PINs or sensitive personal information."></textarea>
+          <button class="button button-primary" type="submit">Send safety report</button>
+          <p id="detailReportFeedback" role="status" aria-live="polite"></p>
+        </form>
       </aside>
     </div>
   </main>

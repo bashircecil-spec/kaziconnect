@@ -19,6 +19,44 @@ function formatDate(value) {
     : date.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" });
 }
 
+function todayAsIsoDate() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function suggestedNextStep(status) {
+  const nextSteps = {
+    Applied: "Check the application status after a week and prepare for a screening call.",
+    Interview: "Review the role, prepare examples and note any questions for the interviewer.",
+    Offer: "Review the written terms and ask questions before accepting.",
+    Rejected: "Record any feedback and carry useful lessons into your next application."
+  };
+  return nextSteps[status] || nextSteps.Applied;
+}
+
+function followUpLabel(value) {
+  if (!value) return "Add a date to keep your next follow-up visible here.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00`))) {
+    return "Review this follow-up date";
+  }
+  const today = todayAsIsoDate();
+  if (value < today) return "Follow-up overdue";
+  if (value === today) return "Follow up today";
+  const days = Math.round((Date.parse(`${value}T00:00:00`) - Date.parse(`${today}T00:00:00`)) / 86400000);
+  return days <= 7 ? `Follow up in ${days} day${days === 1 ? "" : "s"}` : `Follow up on ${formatDate(value)}`;
+}
+
+function renderApplicationJourney(status) {
+  if (status === "Rejected") {
+    return '<p class="journey-closed">Application closed · use any feedback to plan your next application.</p>';
+  }
+  const stages = ["Applied", "Interview", "Offer"];
+  const activeIndex = Math.max(0, stages.indexOf(status));
+  return `<ol class="application-journey" aria-label="Application journey">${stages.map((stage, index) =>
+    `<li class="${index < activeIndex ? "complete" : ""}${index === activeIndex ? " current" : ""}"><span>${index + 1}</span>${stage}</li>`
+  ).join("")}</ol>`;
+}
+
 function renderStats() {
   const counts = {
     All: applications.length,
@@ -44,15 +82,24 @@ function renderApplications() {
 
   document.getElementById("applicationList").innerHTML = filtered.length
     ? filtered.map((item) => `
-      <article class="application-row">
-        <div class="application-info"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.organization)}</span></div>
-        <select class="application-status-select" data-update-status="${escapeHtml(item.id)}" aria-label="Update status for ${escapeHtml(item.name)}">
-          ${["Applied", "Interview", "Offer", "Rejected"].map((status) =>
-            `<option value="${status}"${item.status === status ? " selected" : ""}>${status}</option>`
-          ).join("")}
-        </select>
-        <span class="application-date">${formatDate(item.date)}</span>
-        <button class="remove-application" type="button" data-remove="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)}">×</button>
+      <article class="application-row tracked-application">
+        <div class="tracked-application-main">
+          <div class="application-info"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.organization)} · Applied ${formatDate(item.date)}</span></div>
+          <select class="application-status-select" data-update-status="${escapeHtml(item.id)}" aria-label="Update status for ${escapeHtml(item.name)}">
+            ${["Applied", "Interview", "Offer", "Rejected"].map((status) =>
+              `<option value="${status}"${item.status === status ? " selected" : ""}>${status}</option>`
+            ).join("")}
+          </select>
+          <button class="remove-application" type="button" data-remove="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name)}">×</button>
+        </div>
+        <div class="application-follow-through">
+          ${renderApplicationJourney(item.status)}
+          <p><strong>Suggested next step:</strong> ${escapeHtml(suggestedNextStep(item.status))}</p>
+          <label>Follow-up date
+            <input type="date" value="${escapeHtml(item.followUpDate)}" data-update-followup="${escapeHtml(item.id)}" aria-label="Follow-up date for ${escapeHtml(item.name)}">
+          </label>
+          <span class="follow-up-status">${escapeHtml(followUpLabel(item.followUpDate))}</span>
+        </div>
       </article>
     `).join("")
     : '<div class="application-empty">No applications match this view.</div>';
@@ -76,6 +123,15 @@ function renderApplications() {
       });
     });
   });
+
+  document.querySelectorAll("[data-update-followup]").forEach((input) => {
+    input.addEventListener("change", () => {
+      updateApplicationFollowUp(input.dataset.updateFollowup, input.value, input).catch((error) => {
+        console.error("Could not save application follow-up date:", error);
+        document.getElementById("applicationStatusNotice").textContent = firebaseErrorMessage(error);
+      });
+    });
+  });
 }
 
 async function loadApplications() {
@@ -91,7 +147,8 @@ async function loadApplications() {
       name: data.opportunityName || "Untitled opportunity",
       organization: data.organization || "Organization not specified",
       status: data.status || "Applied",
-      date: data.applicationDate || ""
+      date: data.applicationDate || "",
+      followUpDate: data.followUpDate || ""
     };
   });
   renderStats();
@@ -129,6 +186,28 @@ async function updateApplicationStatus(id, status, select) {
     throw error;
   } finally {
     if (select.isConnected) select.disabled = false;
+  }
+}
+
+async function updateApplicationFollowUp(id, followUpDate, input) {
+  const application = applications.find((item) => item.id === id);
+  if (!application) throw new Error("Application no longer appears in this list. Reload the page and try again.");
+  const previousDate = application.followUpDate;
+  input.disabled = true;
+  try {
+    await services.firestoreSdk.updateDoc(
+      services.firestoreSdk.doc(services.db, "applications", id),
+      { followUpDate, updatedAt: services.firestoreSdk.serverTimestamp() }
+    );
+    application.followUpDate = followUpDate;
+    renderApplications();
+    document.getElementById("applicationStatusNotice").textContent =
+      followUpDate ? `Follow-up date saved for ${application.name}.` : `Follow-up date cleared for ${application.name}.`;
+  } catch (error) {
+    input.value = previousDate;
+    throw error;
+  } finally {
+    if (input.isConnected) input.disabled = false;
   }
 }
 
@@ -170,6 +249,7 @@ function openApplicationModal() {
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   document.getElementById("applicationDate").value = today;
+  document.getElementById("applicationFollowUpDate").value = "";
   modal.hidden = false;
   document.getElementById("applicationName").focus();
 }
@@ -186,6 +266,7 @@ document.getElementById("applicationForm").addEventListener("submit", async (eve
   const organization = document.getElementById("applicationOrganization").value.trim();
   const status = document.getElementById("applicationStatus").value;
   const date = document.getElementById("applicationDate").value;
+  const followUpDate = document.getElementById("applicationFollowUpDate").value;
   const feedback = document.getElementById("applicationFeedback");
 
   if (!name || !organization || !date) {
@@ -205,6 +286,7 @@ document.getElementById("applicationForm").addEventListener("submit", async (eve
         organization,
         status,
         applicationDate: date,
+        followUpDate,
         createdAt: services.firestoreSdk.serverTimestamp()
       }
     );

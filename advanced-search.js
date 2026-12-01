@@ -1,15 +1,70 @@
 import { getFirebaseSession, firebaseErrorMessage } from "./firebase-session.js";
 import { opportunityCatalog } from "./opportunity-catalog.js";
+import {
+  mergeCandidateProfiles,
+  candidateProfileStorageKey,
+  normalizeCandidateProfile,
+  scoreOpportunityMatch
+} from "./candidate-profile.js";
 
 let searchResults = [...opportunityCatalog];
 let usingLiveListings = false;
+let candidateProfile = null;
 const savedSearchKey = "kaziconnect_saved_search";
 const savedSearchResultsKey = "kaziconnect_saved_search_result_count";
+
+try {
+  const savedProfile = JSON.parse(localStorage.getItem(candidateProfileStorageKey) || "null");
+  if (savedProfile) candidateProfile = normalizeCandidateProfile(savedProfile);
+} catch (error) {
+  console.error("Could not read the candidate profile for job matching:", error);
+}
 
 function escapeHtml(value) {
   const element = document.createElement("span");
   element.textContent = value ?? "";
   return element.innerHTML;
+}
+
+function hasMatchPreferences(profile) {
+  return Boolean(profile && (
+    profile.skills.length
+    || profile.preferredLocations.length
+    || profile.preferredCategories.length
+    || profile.experienceLevel
+    || profile.minimumSalary
+  ));
+}
+
+function trustLabel(item) {
+  if (item.employerVerified === true) return "Verified employer";
+  if (item.verificationStatus === "admin-reviewed") return "KaziConnect-reviewed listing";
+  return "Source details shown";
+}
+
+function formatReviewedDate(item) {
+  const value = item.reviewedAt || item.lastVerifiedAt || item.publishedAt;
+  if (!value) return "";
+  const date = value.toDate ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : `Reviewed ${date.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}`;
+}
+
+function opportunityDetailUrl(item) {
+  const query = usingLiveListings
+    ? `id=${encodeURIComponent(item.id)}&title=${encodeURIComponent(item.title)}`
+    : `title=${encodeURIComponent(item.title)}`;
+  return `opportunity.html?${query}`;
+}
+
+function renderProfileMatchNotice() {
+  const notice = document.getElementById("profileMatchNotice");
+  if (hasMatchPreferences(candidateProfile)) {
+    notice.textContent = "Personalized scores explain how each listing fits your skills and preferences. Update your profile in the CV toolkit.";
+    return;
+  }
+  notice.innerHTML = 'Create a profile for personalized matches. <a href="cv-toolkit.html">Build your professional profile</a>.';
 }
 
 function normalizedCategory(category) {
@@ -23,6 +78,13 @@ function renderResults() {
   const type = document.getElementById("typeFilter").value;
   const experience = document.querySelector('input[name="experience"]:checked').value;
   const sort = document.getElementById("sortResults").value;
+  const matchScores = new Map();
+  const matchFor = (item) => {
+    if (!matchScores.has(item)) {
+      matchScores.set(item, scoreOpportunityMatch(item, candidateProfile));
+    }
+    return matchScores.get(item);
+  };
   let results = searchResults.filter((item) => {
     const haystack = `${item.title} ${item.organization} ${item.keywords || ""}`.toLowerCase();
     return (!keyword || haystack.includes(keyword)) &&
@@ -31,7 +93,9 @@ function renderResults() {
       (!type || item.type === type) &&
       (!experience || item.experience === experience);
   });
-  if (keyword) {
+  if (sort === "relevance" && hasMatchPreferences(candidateProfile)) {
+    results.sort((a, b) => (matchFor(b).score || 0) - (matchFor(a).score || 0));
+  } else if (keyword) {
     results.sort((a, b) =>
       Number(b.title.toLowerCase().includes(keyword)) - Number(a.title.toLowerCase().includes(keyword))
     );
@@ -46,15 +110,22 @@ function renderResults() {
   }
   document.getElementById("resultCount").textContent = `${results.length} result${results.length === 1 ? "" : "s"}`;
   updateSavedSearchAlert(results.length);
-  document.getElementById("advancedResults").innerHTML = results.length ? results.map((item) => `
-    <article class="advanced-result${item.featured ? " featured" : ""}">
-      <div class="advanced-result-top"><div><strong>${escapeHtml(item.organization)}</strong></div>${item.featured ? ' <span class="featured-label">Featured</span>' : ""}</div>
-      <h2>${escapeHtml(item.title)}</h2>
-      <p>${escapeHtml(item.keywords || "")}</p>
-      <div class="advanced-result-meta"><span>${escapeHtml(item.location)}</span><span>${escapeHtml(normalizedCategory(item.category))}</span><span>${escapeHtml(item.type)}</span></div>
-      <a href="opportunity.html?id=${encodeURIComponent(item.id)}&title=${encodeURIComponent(item.title)}">View details →</a>
-    </article>
-  `).join("") : '<div class="application-empty">No opportunities match these filters.</div>';
+  document.getElementById("advancedResults").innerHTML = results.length ? results.map((item) => {
+    const reviewDate = formatReviewedDate(item);
+    const match = matchFor(item);
+    return `
+      <article class="advanced-result${item.featured ? " featured" : ""}">
+        <div class="advanced-result-top"><div><strong><a href="organizations.html?organization=${encodeURIComponent(item.organization || "")}">${escapeHtml(item.organization)}</a></strong></div>${item.featured ? ' <span class="featured-label">Featured</span>' : ""}</div>
+        <h2>${escapeHtml(item.title)}</h2>
+        <p>${escapeHtml(item.keywords || "")}</p>
+        <div class="advanced-result-meta"><span>${escapeHtml(item.location)}</span><span>${escapeHtml(normalizedCategory(item.category))}</span><span>${escapeHtml(item.type)}</span></div>
+        <div class="listing-trust-row"><span class="listing-trust-badge${item.employerVerified === true ? " verified-employer" : ""}">${escapeHtml(trustLabel(item))}</span>${reviewDate ? `<span>${escapeHtml(reviewDate)}</span>` : ""}${item.salaryRange ? `<span>${escapeHtml(item.salaryRange)}</span>` : ""}</div>
+        ${hasMatchPreferences(candidateProfile) && match.score !== null
+          ? `<p class="match-score"><strong>${match.score}% profile match</strong>${match.reasons.length ? ` · ${escapeHtml(match.reasons.join(" · "))}` : " · Review the requirements to decide if it fits."}</p>`
+          : ""}
+        <a href="${opportunityDetailUrl(item)}">View details →</a>
+      </article>`;
+  }).join("") : '<div class="application-empty">No opportunities match these filters.</div>';
 }
 
 function readSavedSearch() {
@@ -179,6 +250,18 @@ async function loadListings() {
       return;
     }
     const { db, firestoreSdk } = session.services;
+    if (session.user) {
+      try {
+        const profileSnapshot = await firestoreSdk.getDoc(
+          firestoreSdk.doc(db, "profiles", session.user.uid)
+        );
+        if (profileSnapshot.exists()) {
+          candidateProfile = mergeCandidateProfiles(candidateProfile, profileSnapshot.data());
+        }
+      } catch (error) {
+        console.error("Could not load cloud profile preferences:", error);
+      }
+    }
     const snapshot = await firestoreSdk.getDocs(firestoreSdk.query(
       firestoreSdk.collection(db, "opportunities"),
       firestoreSdk.where("listingStatus", "==", "active")
@@ -194,6 +277,7 @@ async function loadListings() {
     console.error("Could not load Firebase opportunities for search:", error);
     notice.textContent = `${firebaseErrorMessage(error)} Preview listings are shown where available.`;
   }
+  renderProfileMatchNotice();
   renderResults();
 }
 
@@ -224,6 +308,7 @@ document.getElementById("removeSavedSearch").addEventListener("click", () => {
 });
 
 restoreSavedSearch();
+renderProfileMatchNotice();
 renderResults();
 loadListings().catch((error) => {
   console.error("Firebase search initialization failed:", error);

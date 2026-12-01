@@ -106,6 +106,21 @@ function validateForm() {
     }
   }
 
+  const organizationWebsite = document.getElementById("organizationWebsite");
+  if (organizationWebsite.value.trim()) {
+    try {
+      const parsedUrl = new URL(organizationWebsite.value.trim());
+      const validUrl = parsedUrl.protocol === "https:" && !parsedUrl.username && !parsedUrl.password;
+      setError("organizationWebsite", validUrl ? "" : "Use a public HTTPS organization website");
+      if (!validUrl) valid = false;
+    } catch {
+      setError("organizationWebsite", "Enter a complete HTTPS URL");
+      valid = false;
+    }
+  } else {
+    setError("organizationWebsite", "");
+  }
+
   const deadline = document.getElementById("deadline");
   if (deadline.value) {
     const selectedDate = new Date(`${deadline.value}T23:59:59`);
@@ -131,7 +146,7 @@ function validateForm() {
 
 form.querySelectorAll("input, select, textarea").forEach((field) => {
   field.addEventListener("input", () => {
-    if (field.id) setError(field.id, "");
+    if (field.id && field.closest(".field")) setError(field.id, "");
     saveDraft();
   });
 });
@@ -176,9 +191,12 @@ form.addEventListener("submit", async (event) => {
     location: formData.get("location").trim(),
     opportunityType: formData.get("opportunityType"),
     deadline: formData.get("deadline"),
+    salaryRange: formData.get("salaryRange").trim(),
     description: formData.get("description").trim(),
     requirements: formData.get("requirements").trim(),
     sourceUrl: formData.get("sourceUrl").trim(),
+    organizationWebsite: formData.get("organizationWebsite").trim(),
+    organizationDescription: formData.get("organizationDescription").trim(),
     contactEmail: formData.get("contactEmail").trim(),
     submitterName: formData.get("submitterName").trim(),
     status: "pending",

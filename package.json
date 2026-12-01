@@ -5,6 +5,7 @@
   "scripts": {
     "start": "npx serve .",
     "validate": "node scripts/validate-site.js",
+    "test": "node --test scripts/candidate-profile.test.js",
     "firebase:emulators": "npx firebase-tools emulators:start",
     "deploy:hosting": "npx firebase-tools deploy --only hosting",
     "deploy:rules": "npx firebase-tools deploy --only firestore:rules",

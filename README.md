@@ -8,12 +8,17 @@ Use Node.js 22 or newer:
 
 ```sh
 npm run validate
+npm test
 npm start
 ```
 
 Firebase-backed features require the web app configuration in `firebase-config.js`. That browser configuration is not an Admin SDK credential; keep service-account keys out of source control.
 
 The personal workspace is consolidated at `application-dashboard.html`, with tabs for applications, alerts, notifications, and career progress. Administrator accounts also see platform analytics. Previous dashboard URLs redirect to the relevant tab.
+
+The CV toolkit includes a candidate profile and matching preferences. Advanced search scores opportunities against a candidate's stated skills, preferred locations, experience level, opportunity types and available salary ranges; match reasons are shown with each score. Profiles can stay in browser storage or be explicitly synced to a private per-user Firestore profile.
+
+Opportunity pages show source, review and employer-verification status without treating every listing as verified. Users can submit safety reports from listing details. Admin-reviewed employer submissions can include salary and company information, and organization profiles aggregate active listings with verification status. The application tracker provides a stage timeline, suggested next steps and private follow-up dates.
 
 The automation control center includes a curated catalog of 100 job sources. Administrators can import missing entries into Firestore as unapproved proposals; career websites are health-check-only, while discovery remains limited to approved RSS/Atom feeds.
 

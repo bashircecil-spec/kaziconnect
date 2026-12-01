@@ -144,6 +144,7 @@ a { color: inherit; text-decoration: none; }
 .organization-logo { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 8px; display: grid; place-items: center; background: #edf4ef; color: var(--green-700); font-family: "Manrope", sans-serif; font-size: 12px; font-weight: 800; }
 .organization div { display: flex; flex-direction: column; min-width: 0; }
 .organization div strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.organization-profile-link { color: inherit; }
 .organization div span { color: #87938d; font-size: 11px; margin-top: 2px; }
 .verified { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #eaf4ef; color: var(--green-700); }
 .verified svg { width: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
@@ -151,6 +152,10 @@ a { color: inherit; text-decoration: none; }
 .meta-row { display: flex; flex-wrap: wrap; gap: 12px; color: #748078; font-size: 12px; }
 .meta-row span { display: inline-flex; align-items: center; gap: 5px; }
 .meta-row svg { width: 13px; fill: none; stroke: #87958e; stroke-width: 1.8; }
+.listing-trust-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; color: #748078; font-size: 10px; }
+.listing-trust-badge { display: inline-flex; align-items: center; border-radius: 20px; background: #f3f5f3; color: #66736e; padding: 5px 8px; font-size: 10px; font-weight: 800; }
+.listing-trust-badge.verified-employer { background: #e8f4ec; color: #24704e; }
+.salary-range { color: #245c47; font-weight: 700; }
 .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 13px; border-top: 1px solid #edf0ed; }
 .deadline { color: #8a7560; font-size: 11px; }
 .deadline strong { color: #725b43; }

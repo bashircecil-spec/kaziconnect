@@ -19,6 +19,25 @@ function escapeHtml(value) {
   return element.innerHTML;
 }
 
+function safeExternalUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password
+      ? url.href
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+function formatListingDate(value) {
+  if (!value) return "";
+  const date = value.toDate ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" });
+}
+
 function renderUnavailable(message) {
   document.getElementById("detailsTitle").textContent = "Opportunity not found";
   document.getElementById("breadcrumbTitle").textContent = "Not found";
@@ -28,6 +47,8 @@ function renderUnavailable(message) {
   document.getElementById("applyButton").hidden = true;
   document.getElementById("trackApplication").hidden = true;
   document.getElementById("saveDetail").hidden = true;
+  document.getElementById("organizationProfileLink").hidden = true;
+  document.getElementById("reportDetail").hidden = true;
 }
 
 function updateSaveButton(isSaved) {
@@ -48,9 +69,25 @@ function renderDetails(opportunity) {
   document.getElementById("detailsCategory").textContent = opportunity.category;
   document.getElementById("detailsLogo").textContent = opportunity.initials || "KC";
   document.getElementById("detailsOrganization").textContent = opportunity.organization;
+  const organizationLink = document.getElementById("organizationProfileLink");
+  organizationLink.href = `organizations.html?organization=${encodeURIComponent(opportunity.organization || "")}`;
+  organizationLink.hidden = !opportunity.organization;
   const source = opportunity.source || "Source details not specified";
   document.getElementById("detailsSource").textContent =
     previewDetails ? `Preview listing — ${source}` : source;
+  const sourceLink = safeExternalUrl(opportunity.applyUrl || opportunity.sourceUrl);
+  const trustStatus = opportunity.employerVerified === true
+    ? "Verified employer"
+    : opportunity.verificationStatus === "admin-reviewed"
+      ? "KaziConnect-reviewed listing"
+      : "Review the official source before applying";
+  const reviewedDate = formatListingDate(opportunity.reviewedAt || opportunity.lastVerifiedAt);
+  document.getElementById("detailsTrust").innerHTML = `
+    <span class="listing-trust-badge${opportunity.employerVerified === true ? " verified-employer" : ""}">${escapeHtml(trustStatus)}</span>
+    ${reviewedDate ? `<span>Reviewed ${escapeHtml(reviewedDate)}</span>` : ""}
+    ${opportunity.salaryRange ? `<span class="salary-range">${escapeHtml(opportunity.salaryRange)}</span>` : ""}
+    ${sourceLink ? `<a href="${escapeHtml(sourceLink)}" target="_blank" rel="noopener noreferrer">Check source ↗</a>` : ""}
+  `;
   document.getElementById("detailsDescription").textContent = opportunity.description || "Review the official source for full details.";
   document.getElementById("detailsDeadline").textContent = opportunity.deadline || "Not specified";
   document.getElementById("detailsMeta").innerHTML = `
@@ -64,6 +101,8 @@ function renderDetails(opportunity) {
     <div><dt>Category</dt><dd>${escapeHtml(opportunity.category || "Not specified")}</dd></div>
     <div><dt>Location</dt><dd>${escapeHtml(opportunity.location || "Not specified")}</dd></div>
     <div><dt>Type</dt><dd>${escapeHtml(opportunity.type || "Not specified")}</dd></div>
+    ${opportunity.salaryRange ? `<div><dt>Salary</dt><dd>${escapeHtml(opportunity.salaryRange)}</dd></div>` : ""}
+    <div><dt>Employer status</dt><dd>${escapeHtml(opportunity.employerVerified === true ? "Verified" : "Not verified")}</dd></div>
     <div><dt>Source</dt><dd>${escapeHtml(opportunity.source || "Not specified")}</dd></div>
   `;
   const trackParams = new URLSearchParams({
@@ -75,8 +114,9 @@ function renderDetails(opportunity) {
   trackButton.hidden = false;
 
   const applyButton = document.getElementById("applyButton");
-  if (opportunity.applyUrl && /^https?:\/\//i.test(opportunity.applyUrl)) {
-    applyButton.href = opportunity.applyUrl;
+  const applyUrl = safeExternalUrl(opportunity.applyUrl);
+  if (applyUrl) {
+    applyButton.href = applyUrl;
     applyButton.hidden = false;
   } else {
     applyButton.href = "#";
@@ -94,6 +134,7 @@ function rememberRecentlyViewed(opportunity) {
     const next = [
       {
         id: opportunity.id || opportunityKey,
+        liveListing: !previewDetails,
         title: opportunity.title,
         organization: opportunity.organization,
         viewedAt: Date.now()
@@ -253,7 +294,50 @@ document.getElementById("saveDetail").addEventListener("click", async () => {
 });
 
 document.getElementById("reportDetail").addEventListener("click", () => {
-  window.alert("Use the report button on the opportunity listing to send a safety report.");
+  if (!data) return;
+  const form = document.getElementById("detailReportForm");
+  form.hidden = !form.hidden;
+  if (!form.hidden) document.getElementById("detailReportReason").focus();
+});
+
+document.getElementById("detailReportForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const feedback = document.getElementById("detailReportFeedback");
+  const reason = document.getElementById("detailReportReason").value;
+  if (!reason || !data) {
+    feedback.textContent = "Choose a reason before sending your report.";
+    return;
+  }
+  if (!session?.configured) {
+    feedback.textContent = "Safety reports are temporarily unavailable because Firebase is not configured.";
+    return;
+  }
+  if (!session.user) {
+    window.location.href = signInUrl();
+    return;
+  }
+
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const { db, firestoreSdk } = session.services;
+    await firestoreSdk.addDoc(firestoreSdk.collection(db, "reports"), {
+      reporterId: session.user.uid,
+      opportunityId: opportunityKey,
+      opportunityTitle: data.title,
+      reason,
+      details: document.getElementById("detailReportDetails").value.trim(),
+      status: "pending",
+      createdAt: firestoreSdk.serverTimestamp()
+    });
+    feedback.textContent = "Report sent for safety review. Thank you for helping protect the community.";
+    event.currentTarget.reset();
+  } catch (error) {
+    console.error("Could not submit opportunity safety report:", error);
+    feedback.textContent = firebaseErrorMessage(error);
+  } finally {
+    button.disabled = false;
+  }
 });
 
 loadOpportunity();

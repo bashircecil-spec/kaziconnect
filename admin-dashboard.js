@@ -205,6 +205,9 @@ async function publishDiscoveryCandidate(id, button) {
         keywords: `${title} ${organization} ${candidate.location || ""} ${category}`,
         listingStatus: "active",
         verificationStatus: "admin-reviewed",
+        employerVerified: true,
+        reviewedAt: firestoreSdk.serverTimestamp(),
+        lastVerifiedAt: firestoreSdk.serverTimestamp(),
         publishedAt: firestoreSdk.serverTimestamp(),
         createdAt: firestoreSdk.serverTimestamp(),
         discoveryId: id
@@ -245,7 +248,7 @@ async function rejectDiscoveryCandidate(id, button) {
 }
 
 async function publishSubmission(id, button) {
-  if (!window.confirm("You confirm the employer, source URL, eligibility and deadline were reviewed. Publish this opportunity now?")) return;
+  if (!window.confirm("Verify the employer identity and official source before publishing. The employer will be marked verified only when an HTTPS organization website is provided and checked. Continue?")) return;
   button.disabled = true;
   try {
     const { db, firestoreSdk } = services;
@@ -260,6 +263,10 @@ async function publishSubmission(id, button) {
       const title = String(submission.opportunityTitle || "").trim();
       const organization = String(submission.organizationName || "").trim();
       const sourceUrl = new URL(submission.sourceUrl);
+      const organizationWebsite = safeHttpsUrl(submission.organizationWebsite);
+      if (submission.organizationWebsite && !organizationWebsite) {
+        throw new Error("The organization website must be a public HTTPS URL before it can be verified.");
+      }
       if (!title || !organization || !["http:", "https:"].includes(sourceUrl.protocol)) {
         throw new Error("The submission is missing a title, organization, or valid source URL.");
       }
@@ -286,6 +293,9 @@ async function publishSubmission(id, button) {
         initials: initials(organization),
         accent: category === "Scholarships" ? "gold" : category === "Remote" ? "purple" : "green",
         source: "Employer submission reviewed by KaziConnect",
+        organizationWebsite,
+        organizationDescription: String(submission.organizationDescription || "").trim().slice(0, 500),
+        salaryRange: String(submission.salaryRange || "").trim().slice(0, 100),
         description,
         requirements: String(submission.requirements || "").split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
         applyUrl: sourceUrl.href,
@@ -294,6 +304,9 @@ async function publishSubmission(id, button) {
         keywords: `${title} ${organization} ${description}`,
         listingStatus: "active",
         verificationStatus: "admin-reviewed",
+        employerVerified: Boolean(organizationWebsite),
+        reviewedAt: firestoreSdk.serverTimestamp(),
+        lastVerifiedAt: firestoreSdk.serverTimestamp(),
         publishedAt: firestoreSdk.serverTimestamp(),
         createdAt: firestoreSdk.serverTimestamp()
       });

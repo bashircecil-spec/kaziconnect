@@ -1,4 +1,13 @@
+import { getFirebaseSession, firebaseErrorMessage } from "./firebase-session.js";
+import {
+  candidateProfileCompletion,
+  mergeCandidateProfiles,
+  candidateProfileStorageKey,
+  normalizeCandidateProfile
+} from "./candidate-profile.js";
+
 const toolTabs = [...document.querySelectorAll("[data-tool]")];
+let candidateSession = null;
 
 function activateTool(toolName) {
   const activeTab = toolTabs.find((tab) => tab.dataset.tool === toolName);
@@ -40,6 +49,142 @@ toolTabs.forEach((button, index) => {
 
 const requestedTool = new URLSearchParams(window.location.search).get("tool");
 if (requestedTool) activateTool(requestedTool);
+
+function currentCandidateProfile() {
+  return normalizeCandidateProfile({
+    displayName: document.getElementById("cvName").value,
+    professionalTitle: document.getElementById("cvTitle").value,
+    summary: document.getElementById("cvSummary").value,
+    skills: document.getElementById("cvSkills").value,
+    experience: document.getElementById("cvExperience").value,
+    location: document.getElementById("cvLocation").value,
+    preferredLocations: document.getElementById("cvPreferredLocations").value,
+    preferredCategories: [...document.querySelectorAll("[data-profile-category]:checked")]
+      .map((input) => input.value),
+    experienceLevel: document.getElementById("cvExperienceLevel").value,
+    minimumSalary: document.getElementById("cvMinimumSalary").value
+  });
+}
+
+function renderCandidateProfileCompletion() {
+  const { complete, total, percent, missing } = candidateProfileCompletion(currentCandidateProfile());
+  document.getElementById("profileCompletionText").textContent =
+    `Profile completeness: ${percent}% (${complete} of ${total} essentials)`;
+  document.getElementById("profileCompletionBar").style.width = `${percent}%`;
+  document.getElementById("profileCompletionTip").textContent = missing.length
+    ? `Next, add: ${missing.slice(0, 3).join(", ")}${missing.length > 3 ? "…" : ""}.`
+    : "Your profile is ready for personalized matching.";
+}
+
+function applyCandidateProfile(value) {
+  const profile = normalizeCandidateProfile(value);
+  document.getElementById("cvName").value = profile.displayName;
+  document.getElementById("cvTitle").value = profile.professionalTitle;
+  document.getElementById("cvSummary").value = profile.summary;
+  document.getElementById("cvSkills").value = profile.skills.join(", ");
+  document.getElementById("cvExperience").value = profile.experience;
+  document.getElementById("cvLocation").value = profile.location;
+  document.getElementById("cvPreferredLocations").value = profile.preferredLocations.join(", ");
+  document.getElementById("cvExperienceLevel").value = profile.experienceLevel;
+  document.getElementById("cvMinimumSalary").value = profile.minimumSalary || "";
+  document.querySelectorAll("[data-profile-category]").forEach((input) => {
+    input.checked = profile.preferredCategories.includes(input.value);
+  });
+  renderCandidateProfileCompletion();
+}
+
+async function initializeCandidateProfile() {
+  let savedProfile = {};
+  try {
+    savedProfile = normalizeCandidateProfile(
+      JSON.parse(localStorage.getItem(candidateProfileStorageKey) || "{}")
+    );
+  } catch (error) {
+    console.error("Could not load the saved candidate profile from this device:", error);
+    document.getElementById("candidateProfileFeedback").textContent =
+      "The saved profile on this device could not be read.";
+  }
+
+  try {
+    candidateSession = await getFirebaseSession();
+    if (candidateSession.configured && candidateSession.user) {
+      const { db, firestoreSdk } = candidateSession.services;
+      const profileRef = firestoreSdk.doc(db, "profiles", candidateSession.user.uid);
+      const snapshot = await firestoreSdk.getDoc(profileRef);
+      if (snapshot.exists()) savedProfile = mergeCandidateProfiles(savedProfile, snapshot.data());
+    }
+  } catch (error) {
+    console.error("Could not load the candidate profile from Firebase:", error);
+    document.getElementById("candidateProfileFeedback").textContent =
+      `Cloud profile could not be loaded: ${firebaseErrorMessage(error)}`;
+  }
+
+  applyCandidateProfile(savedProfile);
+}
+
+document.getElementById("cvForm").addEventListener("input", renderCandidateProfileCompletion);
+document.getElementById("cvForm").addEventListener("change", renderCandidateProfileCompletion);
+document.getElementById("saveCandidateProfile").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  const profile = currentCandidateProfile();
+  const feedback = document.getElementById("candidateProfileFeedback");
+  button.disabled = true;
+  try {
+    localStorage.setItem(candidateProfileStorageKey, JSON.stringify(profile));
+  } catch (error) {
+    console.error("Could not save candidate profile on this device:", error);
+    feedback.textContent = "Could not save the profile on this device. Check available browser storage.";
+    button.disabled = false;
+    return;
+  }
+
+  if (!candidateSession?.configured || !candidateSession.user) {
+    feedback.textContent = "Profile saved on this device. Sign in to sync it with your account.";
+    button.disabled = false;
+    return;
+  }
+
+  try {
+    const { db, firestoreSdk } = candidateSession.services;
+    const profileRef = firestoreSdk.doc(db, "profiles", candidateSession.user.uid);
+    const existing = await firestoreSdk.getDoc(profileRef);
+    const profileData = {
+      displayName: profile.displayName,
+      professionalTitle: profile.professionalTitle,
+      summary: profile.summary,
+      skills: profile.skills,
+      experience: profile.experience,
+      location: profile.location,
+      preferredLocations: profile.preferredLocations,
+      preferredCategories: profile.preferredCategories,
+      experienceLevel: profile.experienceLevel,
+      minimumSalary: profile.minimumSalary,
+      updatedAt: firestoreSdk.serverTimestamp()
+    };
+    if (!existing.exists()) {
+      if (candidateSession.role && candidateSession.role !== "user") {
+        feedback.textContent = "Profile saved on this device. Only job-seeker accounts can create a cloud profile.";
+        return;
+      }
+      profileData.email = candidateSession.user.email || "";
+      profileData.role = "user";
+      profileData.createdAt = firestoreSdk.serverTimestamp();
+    }
+    await firestoreSdk.setDoc(profileRef, profileData, { merge: true });
+    feedback.textContent = "Profile saved and synced to your account. Your match scores will use these preferences.";
+  } catch (error) {
+    console.error("Could not sync candidate profile to Firebase:", error);
+    feedback.textContent = `Saved on this device, but cloud sync failed: ${firebaseErrorMessage(error)}`;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+initializeCandidateProfile().catch((error) => {
+  console.error("Candidate profile initialization failed:", error);
+  document.getElementById("candidateProfileFeedback").textContent =
+    `Candidate profile could not be initialized: ${firebaseErrorMessage(error)}`;
+});
 
 function setFeedback(elementId, message) {
   document.getElementById(elementId).textContent = message;

@@ -17,20 +17,53 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == userId;
     }
 
+    function validProfileData(data) {
+      return (!('professionalTitle' in data)
+          || (data.professionalTitle is string && data.professionalTitle.size() <= 100))
+        && (!('summary' in data)
+          || (data.summary is string && data.summary.size() <= 700))
+        && (!('skills' in data)
+          || (data.skills is list && data.skills.size() <= 30))
+        && (!('experience' in data)
+          || (data.experience is string && data.experience.size() <= 1500))
+        && (!('location' in data)
+          || (data.location is string && data.location.size() <= 100))
+        && (!('preferredLocations' in data)
+          || (data.preferredLocations is list && data.preferredLocations.size() <= 10))
+        && (!('preferredCategories' in data)
+          || (data.preferredCategories is list && data.preferredCategories.size() <= 6))
+        && (!('experienceLevel' in data)
+          || data.experienceLevel in ['', 'Entry', 'Graduate', 'Experienced'])
+        && (!('minimumSalary' in data)
+          || (data.minimumSalary is int && data.minimumSalary >= 0 && data.minimumSalary <= 100000000));
+    }
+
     match /opportunities/{opportunityId} {
       allow read: if resource.data.listingStatus == 'active' || isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
     match /profiles/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
+      allow read: if isOwner(userId);
       allow create: if isOwner(userId)
         && request.resource.data.role == 'user'
-        && request.resource.data.keys().hasOnly(['displayName', 'email', 'role', 'createdAt']);
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'email', 'role', 'createdAt', 'updatedAt',
+          'professionalTitle', 'summary', 'skills', 'experience',
+          'location', 'preferredLocations', 'preferredCategories',
+          'experienceLevel', 'minimumSalary'
+        ])
+        && validProfileData(request.resource.data);
       allow update: if isOwner(userId)
         && request.resource.data.role == resource.data.role
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['displayName', 'email', 'updatedAt']);
+          .hasOnly([
+            'displayName', 'email', 'updatedAt', 'professionalTitle',
+            'summary', 'skills', 'experience', 'location',
+            'preferredLocations', 'preferredCategories',
+            'experienceLevel', 'minimumSalary'
+          ])
+        && validProfileData(request.resource.data);
       allow delete: if isAdmin();
     }
 
@@ -48,13 +81,19 @@ service cloud.firestore {
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.keys().hasOnly([
           'userId', 'opportunityId', 'opportunityName', 'organization',
-          'status', 'applicationDate', 'createdAt'
-        ]);
+          'status', 'applicationDate', 'createdAt', 'followUpDate'
+        ])
+        && (!('followUpDate' in request.resource.data)
+          || (request.resource.data.followUpDate is string
+            && request.resource.data.followUpDate.size() <= 10));
       allow update: if signedIn()
         && resource.data.userId == request.auth.uid
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status', 'applicationDate', 'updatedAt']);
+          .hasOnly(['status', 'applicationDate', 'updatedAt', 'followUpDate'])
+        && (!('followUpDate' in request.resource.data)
+          || (request.resource.data.followUpDate is string
+            && request.resource.data.followUpDate.size() <= 10));
     }
 
     match /reports/{reportId} {
@@ -77,8 +116,18 @@ service cloud.firestore {
           'employerId', 'opportunityTitle', 'organizationName', 'category',
           'location', 'opportunityType', 'deadline', 'description',
           'requirements', 'sourceUrl', 'contactEmail', 'submitterName',
+          'salaryRange', 'organizationWebsite', 'organizationDescription',
           'status', 'createdAt'
-        ]);
+        ])
+        && (!('salaryRange' in request.resource.data)
+          || (request.resource.data.salaryRange is string
+            && request.resource.data.salaryRange.size() <= 100))
+        && (!('organizationWebsite' in request.resource.data)
+          || (request.resource.data.organizationWebsite is string
+            && request.resource.data.organizationWebsite.size() <= 300))
+        && (!('organizationDescription' in request.resource.data)
+          || (request.resource.data.organizationDescription is string
+            && request.resource.data.organizationDescription.size() <= 500));
       allow read: if isAdmin()
         || (signedIn() && resource.data.employerId == request.auth.uid);
       allow update, delete: if isAdmin();

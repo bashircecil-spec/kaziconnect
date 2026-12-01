@@ -10,10 +10,23 @@
 .toolkit-panel h2 { margin: 0 0 18px; font-family: "Manrope", sans-serif; font-size: 20px; }
 .toolkit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .toolkit-grid form label { display: block; margin: 11px 0 6px; font-size: 12px; font-weight: 700; }
-.toolkit-grid form input, .toolkit-grid form textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfa; padding: 10px; outline: 0; }
-.toolkit-grid form input { height: 44px; }
+.toolkit-grid form input, .toolkit-grid form textarea, .toolkit-grid form select { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfa; padding: 10px; outline: 0; }
+.toolkit-grid form input, .toolkit-grid form select { height: 44px; }
 .toolkit-grid form textarea { resize: vertical; }
 .toolkit-grid form .button { width: 100%; margin-top: 12px; }
+.candidate-profile-card { border: 1px solid #e1e7e2; border-radius: 10px; background: #fbfdfb; padding: 14px; margin-bottom: 16px; }
+.candidate-profile-card h3 { margin: 0; font-family: "Manrope", sans-serif; font-size: 15px; }
+.candidate-profile-card > p:first-of-type { margin: 6px 0 12px; color: #748078; font-size: 11px; line-height: 1.5; }
+.candidate-profile-card fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; border: 0; padding: 0; margin: 13px 0; }
+.candidate-profile-card legend { margin-bottom: 7px; font-size: 12px; font-weight: 700; }
+.candidate-profile-card fieldset label { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 7px; padding: 8px; font-size: 11px; }
+.candidate-profile-card fieldset input { width: 15px; height: 15px; accent-color: var(--green-700); }
+.candidate-profile-card .profile-completion { margin-top: 12px; color: #748078; font-size: 11px; }
+.profile-completion > div { height: 6px; margin-top: 6px; border-radius: 4px; background: #edf1ed; overflow: hidden; }
+.profile-completion i { display: block; width: 0; height: 100%; background: var(--green-700); transition: width .2s; }
+.profile-completion small { display: block; margin-top: 6px; color: #748078; font-size: 10px; line-height: 1.4; }
+.candidate-profile-card #saveCandidateProfile { margin-top: 10px; }
+.candidate-profile-card #candidateProfileFeedback { min-height: 16px; margin: 7px 0 0; color: var(--green-700); font-size: 11px; }
 .cv-preview { min-height: 400px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfa; overflow: hidden; }
 .preview-actions { height: 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 0 12px; }
 .preview-actions > div { display: flex; align-items: center; gap: 8px; }

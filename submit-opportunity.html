@@ -101,6 +101,10 @@
               <label for="deadline">Application deadline</label>
               <input id="deadline" name="deadline" type="date">
             </div>
+            <div class="field">
+              <label for="salaryRange">Monthly salary range (KES)</label>
+              <input id="salaryRange" name="salaryRange" type="text" maxlength="100" placeholder="e.g. KES 40,000–60,000 per month">
+            </div>
           </div>
         </section>
 
@@ -132,6 +136,15 @@
               <label for="sourceUrl">Official opportunity or application URL <b>*</b></label>
               <input id="sourceUrl" name="sourceUrl" type="url" required placeholder="https://organization.example/opportunity">
               <small class="field-error"></small>
+            </div>
+            <div class="field">
+              <label for="organizationWebsite">Organization website</label>
+              <input id="organizationWebsite" name="organizationWebsite" type="url" maxlength="300" placeholder="https://organization.example">
+              <small class="field-error"></small>
+            </div>
+            <div class="field field-wide">
+              <label for="organizationDescription">Organization profile</label>
+              <textarea id="organizationDescription" name="organizationDescription" rows="3" maxlength="500" placeholder="Briefly describe your organization and its work."></textarea>
             </div>
             <div class="field">
               <label for="contactEmail">Organization contact email</label>

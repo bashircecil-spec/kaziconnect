@@ -54,9 +54,12 @@
 .details-organization div { display: flex; flex-direction: column; }
 .details-organization strong { font-size: 14px; }
 .details-organization div span { color: #87938d; font-size: 12px; margin-top: 3px; }
+.details-organization div a { margin-top: 4px; color: var(--green-700); font-size: 11px; font-weight: 700; }
 .details-meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 20px; color: #748078; font-size: 12px; }
 .details-meta span { display: inline-flex; align-items: center; gap: 6px; }
 .details-meta svg { width: 15px; fill: none; stroke: #87958e; stroke-width: 1.8; }
+.details-trust { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px; color: #748078; font-size: 11px; }
+.details-trust a { color: var(--green-700); font-weight: 800; }
 .detail-section { padding: 26px 30px; border-bottom: 1px solid #edf0ed; }
 .detail-section h2,
 .summary-card h2 { margin: 0 0 12px; font-family: "Manrope", sans-serif; font-size: 18px; }
@@ -86,6 +89,12 @@
 .summary-card dd { margin: 0; font-weight: 700; text-align: right; }
 .report-detail-button { width: 100%; min-height: 44px; border: 1px solid #eadfd7; border-radius: 9px; background: #fffaf7; color: #8a7560; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12px; font-weight: 700; }
 .report-detail-button svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.detail-report-form { display: grid; gap: 9px; border: 1px solid #eadfd7; border-radius: 9px; background: white; padding: 14px; }
+.detail-report-form[hidden] { display: none; }
+.detail-report-form label { font-size: 11px; font-weight: 700; }
+.detail-report-form select, .detail-report-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 7px; background: #fbfcfa; padding: 9px; font: inherit; font-size: 12px; }
+.detail-report-form .button { width: 100%; }
+.detail-report-form p { min-height: 16px; margin: 0; color: #748078; font-size: 11px; line-height: 1.45; }
 
 @media (max-width: 900px) {
   .details-layout { grid-template-columns: 1fr 270px; }

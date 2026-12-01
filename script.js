@@ -48,9 +48,11 @@ function renderRecentlyViewed() {
     ).slice(0, 6) : [];
     section.hidden = items.length === 0;
     list.innerHTML = items.map((item) => {
-      const id = encodeURIComponent(item.id || "");
       const title = encodeURIComponent(item.title);
-      return `<a href="opportunity.html?id=${id}&title=${title}" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</a>`;
+      const query = item.liveListing === true
+        ? `id=${encodeURIComponent(item.id || "")}&title=${title}`
+        : `title=${title}`;
+      return `<a href="opportunity.html?${query}" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</a>`;
     }).join("");
   } catch (error) {
     console.warn("Could not read recently viewed opportunities:", error);
@@ -78,9 +80,27 @@ function escapeHtml(value) {
   return element.innerHTML;
 }
 
+function listingTrustLabel(opportunity) {
+  if (opportunity.employerVerified === true) return "Verified employer";
+  if (opportunity.verificationStatus === "admin-reviewed") return "KaziConnect-reviewed listing";
+  return "Source details shown";
+}
+
+function listingReviewDate(opportunity) {
+  const value = opportunity.reviewedAt || opportunity.lastVerifiedAt;
+  if (!value) return "";
+  const date = value.toDate ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : `Reviewed ${date.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}`;
+}
+
 function opportunityCard(opportunity) {
   const isSaved = isOpportunitySaved(opportunity);
   const id = opportunityId(opportunity);
+  const opportunityQuery = hasLiveListings
+    ? `id=${encodeURIComponent(id)}&title=${encodeURIComponent(opportunity.title)}`
+    : `title=${encodeURIComponent(opportunity.title)}`;
   const reminderIsSaved = cloudReminders.has(id) ||
     savedReminders.some((reminder) => reminder.opportunity === opportunity.title);
   return `
@@ -89,13 +109,11 @@ function opportunityCard(opportunity) {
         <div class="organization">
           <span class="organization-logo">${escapeHtml(opportunity.initials)}</span>
           <div>
-            <strong>${escapeHtml(opportunity.organization)}</strong>
+            <strong><a class="organization-profile-link" href="organizations.html?organization=${encodeURIComponent(opportunity.organization)}">${escapeHtml(opportunity.organization)}</a></strong>
             <span>${escapeHtml(opportunity.type)}</span>
           </div>
         </div>
-        <span class="verified" title="Check the official source before applying">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
-        </span>
+        <span class="listing-trust-badge${opportunity.employerVerified === true ? " verified-employer" : ""}">${escapeHtml(listingTrustLabel(opportunity))}</span>
       </div>
       <h3>${escapeHtml(opportunity.title)}</h3>
       <div class="meta-row">
@@ -107,10 +125,14 @@ function opportunityCard(opportunity) {
           <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
           ${escapeHtml(opportunity.category)}
         </span>
+        ${opportunity.salaryRange ? `<span class="salary-range">${escapeHtml(opportunity.salaryRange)}</span>` : ""}
+      </div>
+      <div class="listing-trust-row">
+        <span>${escapeHtml(listingReviewDate(opportunity) || (opportunity.source ? "Source information provided" : "Source not confirmed"))}</span>
       </div>
       <div class="card-footer">
         <span class="deadline"><strong>${escapeHtml(opportunity.deadline)}</strong></span>
-        <a class="opportunity-link" href="opportunity.html?id=${encodeURIComponent(id)}&title=${encodeURIComponent(opportunity.title)}" aria-label="View ${escapeHtml(opportunity.title)}">View details →</a>
+        <a class="opportunity-link" href="opportunity.html?${opportunityQuery}" aria-label="View ${escapeHtml(opportunity.title)}">View details →</a>
         <button class="reminder-button${reminderIsSaved ? " active" : ""}" type="button" data-reminder="${escapeHtml(opportunity.title)}" data-opportunity-id="${escapeHtml(id)}" data-deadline="${escapeHtml(opportunity.deadline)}">${reminderIsSaved ? "Reminder set" : "Remind me"}</button>
         <button class="report-button" type="button" data-report="${escapeHtml(opportunity.title)}" data-opportunity-id="${escapeHtml(id)}">Report</button>
         <button class="save-opportunity${isSaved ? " saved" : ""}" type="button" data-save="${escapeHtml(opportunity.title)}" aria-label="${isSaved ? "Remove" : "Save"} ${escapeHtml(opportunity.title)}" aria-pressed="${isSaved}">

@@ -33,6 +33,37 @@
         <h2>CV builder</h2>
         <div class="toolkit-grid">
           <form id="cvForm">
+            <section class="candidate-profile-card" aria-labelledby="candidateProfileHeading">
+              <h3 id="candidateProfileHeading">Professional profile &amp; job preferences</h3>
+              <p>Complete this profile to get explainable job-match scores. Your details stay on this device unless you sign in and save them to your account.</p>
+              <label for="cvLocation">Your location</label><input id="cvLocation" type="text" maxlength="100" placeholder="Nairobi">
+              <label for="cvPreferredLocations">Preferred locations</label><input id="cvPreferredLocations" type="text" maxlength="300" placeholder="Nairobi, Remote">
+              <fieldset class="profile-category-options">
+                <legend>Opportunity types</legend>
+                <label><input type="checkbox" value="Jobs" data-profile-category> Jobs</label>
+                <label><input type="checkbox" value="Internships" data-profile-category> Internships</label>
+                <label><input type="checkbox" value="Scholarships" data-profile-category> Scholarships</label>
+                <label><input type="checkbox" value="Remote work" data-profile-category> Remote work</label>
+                <label><input type="checkbox" value="Training" data-profile-category> Training</label>
+                <label><input type="checkbox" value="Funding" data-profile-category> Funding</label>
+              </fieldset>
+              <label for="cvExperienceLevel">Experience level</label>
+              <select id="cvExperienceLevel">
+                <option value="">Any experience level</option>
+                <option value="Entry">Entry level</option>
+                <option value="Graduate">Graduate</option>
+                <option value="Experienced">Experienced</option>
+              </select>
+              <label for="cvMinimumSalary">Minimum monthly salary (KES, optional)</label>
+              <input id="cvMinimumSalary" type="number" min="0" max="100000000" step="1000" inputmode="numeric" placeholder="e.g. 45000">
+              <div class="profile-completion">
+                <span id="profileCompletionText">Profile completeness: 0%</span>
+                <div><i id="profileCompletionBar"></i></div>
+                <small id="profileCompletionTip"></small>
+              </div>
+              <button class="button button-outline" id="saveCandidateProfile" type="button">Save profile &amp; preferences</button>
+              <p id="candidateProfileFeedback" role="status" aria-live="polite"></p>
+            </section>
             <label for="cvName">Full name</label><input id="cvName" type="text" maxlength="100" placeholder="Jane Wanjiku">
             <label for="cvTitle">Professional title</label><input id="cvTitle" type="text" maxlength="100" placeholder="Customer Service Graduate">
             <label for="cvSummary">Professional summary</label><textarea id="cvSummary" rows="4" maxlength="700" placeholder="Two or three sentences about your strengths and goals"></textarea>
@@ -112,6 +143,6 @@
       </section>
     </div>
   </main>
-  <script src="cv-toolkit.js"></script>
+  <script type="module" src="cv-toolkit.js"></script>
 </body>
 </html>
