@@ -1,4 +1,4 @@
-const CACHE_NAME = "kaziconnect-shell-v5";
+const CACHE_NAME = "kaziconnect-shell-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -41,7 +41,7 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith((async () => {
     try {
-      const response = await fetch(event.request);
+      const response = await fetch(event.request, { cache: "no-store" });
       if (response.ok) {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(event.request, response.clone());
