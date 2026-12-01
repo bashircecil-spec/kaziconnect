@@ -1,0 +1,18 @@
+{
+  "name": "KaziConnect Kenya",
+  "short_name": "KaziConnect",
+  "description": "Discover jobs, internships, scholarships, training and career opportunities in Kenya.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#29725a",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -100,6 +100,28 @@ document.getElementById("copyCover").addEventListener("click", () => copyText("c
 document.getElementById("downloadCover").addEventListener("click", () =>
   downloadText("coverPreview", "coverFeedback", "coverName", "cover-letter")
 );
+function printDraft(previewId, feedbackId) {
+  const preview = document.getElementById(previewId);
+  if (preview.dataset.generated !== "true") {
+    setFeedback(feedbackId, "Generate a draft before printing it.");
+    return;
+  }
+  const printWindow = window.open("", "_blank", "noopener,noreferrer");
+  if (!printWindow) {
+    setFeedback(feedbackId, "Allow pop-ups to print this draft.");
+    return;
+  }
+  printWindow.document.write(`<!doctype html><html><head><title>Career document</title><style>body{font-family:Arial,sans-serif;max-width:720px;margin:40px auto;white-space:pre-wrap;line-height:1.6;color:#222}@media print{body{margin:0}}</style></head><body>${preview.textContent.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</body></html>`);
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
+}
+document.getElementById("printCv").addEventListener("click", () =>
+  printDraft("cvPreview", "cvFeedback")
+);
+document.getElementById("printCover").addEventListener("click", () =>
+  printDraft("coverPreview", "coverFeedback")
+);
 
 document.getElementById("cvForm").addEventListener("submit", (event) => {
   event.preventDefault();

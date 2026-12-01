@@ -5,6 +5,7 @@ const params = new URLSearchParams(window.location.search);
 const requestedId = params.get("id");
 const requestedTitle = params.get("title");
 const savedKey = "kaziconnect_saved_opportunities";
+const recentKey = "kaziconnect_recent_opportunities";
 let session = null;
 let data = opportunityCatalog.find((item) =>
   (requestedId && item.id === requestedId) || (requestedTitle && item.title === requestedTitle)
@@ -83,7 +84,56 @@ function renderDetails(opportunity) {
     applyButton.addEventListener("click", (event) => event.preventDefault());
     applyButton.textContent = "Official link not specified";
   }
+  rememberRecentlyViewed(opportunity);
 }
+
+function rememberRecentlyViewed(opportunity) {
+  try {
+    const existing = JSON.parse(localStorage.getItem(recentKey) || "[]");
+    const items = Array.isArray(existing) ? existing : [];
+    const next = [
+      {
+        id: opportunity.id || opportunityKey,
+        title: opportunity.title,
+        organization: opportunity.organization,
+        viewedAt: Date.now()
+      },
+      ...items.filter((item) => item?.id !== (opportunity.id || opportunityKey))
+    ].slice(0, 8);
+    localStorage.setItem(recentKey, JSON.stringify(next));
+  } catch (error) {
+    console.warn("Could not save recently viewed opportunity:", error);
+  }
+}
+
+function setOpportunityFeedback(message) {
+  document.getElementById("opportunityActionFeedback").textContent = message;
+}
+
+async function shareOpportunity() {
+  if (!data) return;
+  const shareData = {
+    title: `${data.title} - ${data.organization}`,
+    text: `View this opportunity on KaziConnect Kenya: ${data.title}`,
+    url: window.location.href
+  };
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+      setOpportunityFeedback("Opportunity shared.");
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(window.location.href);
+      setOpportunityFeedback("Opportunity link copied.");
+    } else {
+      setOpportunityFeedback("Copy the opportunity link from the address bar.");
+    }
+  } catch (error) {
+    if (error?.name !== "AbortError") setOpportunityFeedback("The opportunity could not be shared.");
+  }
+}
+
+document.getElementById("shareOpportunity").addEventListener("click", shareOpportunity);
+document.getElementById("printOpportunity").addEventListener("click", () => window.print());
 
 async function loadOpportunity() {
   try {

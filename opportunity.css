@@ -76,6 +76,8 @@
 .track-application-button { width: 100%; display: grid; place-items: center; margin-top: 8px; text-align: center; }
 .save-detail-button { width: 100%; margin-top: 8px; border: 1px solid var(--line); background: white; color: var(--green-700); }
 .save-detail-button.saved { background: var(--green-100); }
+.opportunity-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.opportunity-actions button{min-height:38px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--green-700);font-size:12px;font-weight:700}.opportunity-action-feedback{min-height:18px;margin:7px 0 0;color:#748078;font-size:11px}
+@media print{.site-header,.breadcrumb,.details-sidebar,.footer-inner{display:none!important}.details-page{background:white;padding:0}.details-layout{display:block}.details-main{border:0}.details-main,.detail-section,.details-header{break-inside:avoid}}
 .summary-card { padding: 20px; }
 .summary-card dl { margin: 0; }
 .summary-card dl div { display: grid; grid-template-columns: 95px 1fr; gap: 12px; border-top: 1px solid #edf0ed; padding: 12px 0; font-size: 12px; }

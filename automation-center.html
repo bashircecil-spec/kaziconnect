@@ -23,7 +23,7 @@
         <a class="active" href="automation-center.html">Automation</a>
         <a href="analytics.html">Analytics</a>
       </nav>
-      <div class="header-actions"><span class="engine-status"><i></i> Engine paused</span></div>
+      <div class="header-actions"><span class="engine-status" role="status"><i></i>Connecting…</span></div>
     </div>
   </header>
 
@@ -38,6 +38,7 @@
       </div>
 
       <p class="firebase-notice" id="firebaseNotice" role="status">Loading Firebase setup…</p>
+      <p class="engine-signin" id="engineSignIn" hidden><a class="button button-outline" id="engineSignInLink" href="accounts.html">Sign in to continue</a></p>
       <div class="stat-grid" id="engineStats"></div>
 
       <section class="engine-section">
@@ -62,11 +63,11 @@
 
       <div class="engine-grid">
         <section class="engine-section review-section">
-          <div class="panel-toolbar"><div><strong>Publishing safeguards</strong><p>Automatic publishing is not enabled; all listings need review</p></div></div>
-          <div class="rule-list">
-            <label><span><b>Trusted sources</b><small>Official government, company and university sources</small></span><select id="trustedRule"><option>Auto-publish after quality checks</option><option>Require final review</option></select></label>
-            <label><span><b>Established third-party sources</b><small>Known job boards and opportunity websites</small></span><select id="thirdPartyRule"><option>Send to review queue</option><option>Auto-publish after quality checks</option></select></label>
-            <label><span><b>Unknown or suspicious sources</b><small>New and unverified submissions</small></span><select id="unknownRule"><option>Require administrator approval</option><option>Reject automatically</option></select></label>
+          <div class="panel-toolbar"><div><strong>Review &amp; safety rules</strong><p>Clear safeguards for every monitored source</p></div></div>
+          <div class="policy-list">
+            <article class="policy-row"><span class="policy-mark" aria-hidden="true">01</span><div><strong>Administrator approval comes first</strong><p>New sources stay unapproved and are not checked until an administrator reviews them.</p></div><b>Enforced</b></article>
+            <article class="policy-row"><span class="policy-mark" aria-hidden="true">02</span><div><strong>Checks do not publish opportunities</strong><p>Health checks only test whether an approved public feed responds. They do not verify listings.</p></div><b>Enforced</b></article>
+            <article class="policy-row"><span class="policy-mark" aria-hidden="true">03</span><div><strong>People review listings before publication</strong><p>Automatic publishing is unavailable. Review submissions in the admin dashboard before they go live.</p></div><a href="admin-dashboard.html">Open review queue</a></article>
           </div>
         </section>
 
@@ -84,14 +85,19 @@
       <h2 id="sourceModalTitle">Add monitoring source</h2>
       <p>Only add sources that permit automated, public access and align with their terms.</p>
       <form id="sourceForm">
+        <input id="sourceId" type="hidden">
         <label for="sourceName">Source name</label>
         <input id="sourceName" type="text" required maxlength="100" placeholder="Organization or website name">
         <label for="sourceUrl">RSS, API, or sitemap URL</label>
         <input id="sourceUrl" type="url" required placeholder="https://example.org/jobs.xml">
         <label for="sourceMethod">Access method</label>
         <select id="sourceMethod"><option value="rss">RSS or public feed</option><option value="sitemap">Sitemap</option><option value="api">Public API</option></select>
+        <label class="source-enabled-control" for="sourceEnabled">
+          <input id="sourceEnabled" type="checkbox" checked>
+          <span><strong>Enable source</strong><small>Disabled sources are never included in health checks.</small></span>
+        </label>
         <p class="report-feedback" id="sourceFeedback" aria-live="polite"></p>
-        <button class="button button-primary" type="submit">Save source</button>
+        <button class="button button-primary" id="saveSource" type="submit">Save source</button>
       </form>
     </section>
   </div>

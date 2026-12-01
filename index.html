@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Discover jobs, internships, scholarships, training and funding opportunities in Kenya.">
+  <meta name="theme-color" content="#29725a">
   <title>KaziConnect Kenya - Connecting Kenyans to Opportunities</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
@@ -31,6 +33,7 @@
       </nav>
 
       <div class="header-actions">
+        <button class="button button-outline" type="button" id="installAppButton" hidden>Install app</button>
         <button class="icon-button" type="button" aria-label="Search opportunities" id="headerSearch">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
         </button>
@@ -186,6 +189,13 @@
         </div>
 
         <p id="opportunityDataNotice" class="section-kicker" role="status">Connecting to Firebase…</p>
+        <section class="recently-viewed" id="recentlyViewed" aria-labelledby="recentlyViewedTitle" hidden>
+          <div class="recently-viewed-heading">
+            <h3 id="recentlyViewedTitle">Recently viewed</h3>
+            <button type="button" id="clearRecentlyViewed">Clear</button>
+          </div>
+          <div class="recently-viewed-list" id="recentlyViewedList"></div>
+        </section>
         <div class="opportunity-grid" id="opportunityGrid" aria-live="polite"></div>
         <div class="empty-state" id="emptyState" hidden>
           <strong>No opportunities found</strong>
@@ -229,10 +239,10 @@
             <h2>Free resources for your next step</h2>
           </div>
           <div class="resource-tabs" role="group" aria-label="Career resource filters">
-            <button class="active" type="button" data-resource-filter="All">All</button>
-            <button type="button" data-resource-filter="CV & Applications">Applications</button>
-            <button type="button" data-resource-filter="Interview">Interview</button>
-            <button type="button" data-resource-filter="Safety">Safety</button>
+            <button class="active" type="button" data-resource-filter="All" aria-pressed="true">All</button>
+            <button type="button" data-resource-filter="CV & Applications" aria-pressed="false">Applications</button>
+            <button type="button" data-resource-filter="Interview" aria-pressed="false">Interview</button>
+            <button type="button" data-resource-filter="Safety" aria-pressed="false">Safety</button>
           </div>
         </div>
         <div class="resource-grid" id="resourceGrid" aria-live="polite"></div>

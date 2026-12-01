@@ -3,6 +3,8 @@ import { opportunityCatalog } from "./opportunity-catalog.js";
 
 let searchResults = [...opportunityCatalog];
 let usingLiveListings = false;
+const savedSearchKey = "kaziconnect_saved_search";
+const savedSearchResultsKey = "kaziconnect_saved_search_result_count";
 
 function escapeHtml(value) {
   const element = document.createElement("span");
@@ -43,6 +45,7 @@ function renderResults() {
     });
   }
   document.getElementById("resultCount").textContent = `${results.length} result${results.length === 1 ? "" : "s"}`;
+  updateSavedSearchAlert(results.length);
   document.getElementById("advancedResults").innerHTML = results.length ? results.map((item) => `
     <article class="advanced-result${item.featured ? " featured" : ""}">
       <div class="advanced-result-top"><div><strong>${escapeHtml(item.organization)}</strong></div>${item.featured ? ' <span class="featured-label">Featured</span>' : ""}</div>
@@ -52,6 +55,71 @@ function renderResults() {
       <a href="opportunity.html?id=${encodeURIComponent(item.id)}&title=${encodeURIComponent(item.title)}">View details →</a>
     </article>
   `).join("") : '<div class="application-empty">No opportunities match these filters.</div>';
+}
+
+function readSavedSearch() {
+  try {
+    return JSON.parse(localStorage.getItem(savedSearchKey) || "null");
+  } catch (error) {
+    console.warn("Could not read the saved search:", error);
+    return null;
+  }
+}
+
+function restoreSavedSearch() {
+  const saved = readSavedSearch();
+  if (!saved || typeof saved !== "object") return;
+  document.getElementById("keywordFilter").value = saved.keyword || "";
+  document.getElementById("categoryFilter").value = saved.category || "";
+  document.getElementById("locationFilter").value = saved.location || "";
+  document.getElementById("typeFilter").value = saved.type || "";
+  document.getElementById("sortResults").value = saved.sort || "relevance";
+  const experienceRadio = document.querySelector(
+    `input[name="experience"][value="${CSS.escape(saved.experience || "")}"]`
+  );
+  if (experienceRadio) experienceRadio.checked = true;
+}
+
+function updateSavedSearchAlert(resultCount) {
+  const saved = readSavedSearch();
+  const feedback = document.getElementById("savedSearchFeedback");
+  if (!saved) {
+    feedback.textContent = "Saved searches stay in this browser.";
+    return;
+  }
+  let previousCount = 0;
+  try {
+    previousCount = Number(localStorage.getItem(savedSearchResultsKey) || "0");
+  } catch {
+    previousCount = 0;
+  }
+  if (resultCount !== previousCount) {
+    feedback.textContent = `Saved-search update: ${resultCount} matching opportunity${resultCount === 1 ? "" : "ies"} now.`;
+  } else {
+    feedback.textContent = `Saved search: ${resultCount} matching opportunity${resultCount === 1 ? "" : "ies"}.`;
+  }
+}
+
+function saveCurrentSearch() {
+  const saved = {
+    keyword: document.getElementById("keywordFilter").value.trim(),
+    category: document.getElementById("categoryFilter").value,
+    location: document.getElementById("locationFilter").value,
+    type: document.getElementById("typeFilter").value,
+    experience: document.querySelector('input[name="experience"]:checked').value,
+    sort: document.getElementById("sortResults").value
+  };
+  try {
+    localStorage.setItem(savedSearchKey, JSON.stringify(saved));
+    const visibleCount = document.querySelectorAll("#advancedResults .advanced-result").length;
+    localStorage.setItem(savedSearchResultsKey, String(visibleCount));
+    document.getElementById("savedSearchFeedback").textContent =
+      "Search saved. Revisit this page to see its latest match count.";
+  } catch (error) {
+    console.error("Could not save search:", error);
+    document.getElementById("savedSearchFeedback").textContent =
+      "The search could not be saved in this browser.";
+  }
 }
 
 async function loadListings() {
@@ -97,6 +165,9 @@ document.getElementById("clearFilters").addEventListener("click", () => {
   renderResults();
 });
 
+document.getElementById("saveSearch").addEventListener("click", saveCurrentSearch);
+
+restoreSavedSearch();
 renderResults();
 loadListings().catch((error) => {
   console.error("Firebase search initialization failed:", error);

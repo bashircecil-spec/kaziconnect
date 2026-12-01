@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Advanced opportunity search | KaziConnect Kenya</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
@@ -33,6 +34,8 @@
         <label for="typeFilter">Opportunity type</label><select id="typeFilter"><option value="">Any type</option><option>Full-time</option><option>Contract</option><option>Internship</option><option>Attachment</option><option>Postgraduate</option></select>
         <fieldset><legend>Experience level</legend><label><input type="radio" name="experience" value="" checked> Any</label><label><input type="radio" name="experience" value="Entry"> Entry level</label><label><input type="radio" name="experience" value="Graduate"> Graduate</label><label><input type="radio" name="experience" value="Experienced"> Experienced</label></fieldset>
         <button class="button button-outline" type="button" id="clearFilters">Clear filters</button>
+        <button class="button button-primary" type="button" id="saveSearch">Save this search</button>
+        <p class="saved-search-feedback" id="savedSearchFeedback" role="status" aria-live="polite"></p>
       </aside>
       <section>
         <div class="ranking-toolbar"><span>Sorted by relevance</span><select id="sortResults"><option value="relevance">Best match</option><option value="newest">Newest</option><option value="deadline">Closing soon</option></select></div>

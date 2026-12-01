@@ -58,7 +58,7 @@ async function checkSource(source) {
   }
 }
 
-async function runApprovedSourceHealthChecks(trigger) {
+async function runApprovedSourceHealthChecks(trigger, sourceId = null) {
   const startedAt = new Date();
   const jobRef = db.collection("automationJobs").doc();
   await jobRef.set({
@@ -79,15 +79,29 @@ async function runApprovedSourceHealthChecks(trigger) {
       return { checked: 0, paused: true };
     }
 
-    const snapshot = await db.collection("sourceRegistry")
-      .where("enabled", "==", true)
-      .where("approved", "==", true)
-      .limit(100)
-      .get();
+    let sourceDocs;
+    if (sourceId) {
+      const sourceSnapshot = await db.collection("sourceRegistry").doc(sourceId).get();
+      if (!sourceSnapshot.exists) {
+        throw new HttpsError("not-found", "The selected source no longer exists.");
+      }
+      const source = sourceSnapshot.data();
+      if (source.enabled !== true || source.approved !== true) {
+        throw new HttpsError("failed-precondition", "Only enabled, administrator-approved sources can be checked.");
+      }
+      sourceDocs = [sourceSnapshot];
+    } else {
+      const snapshot = await db.collection("sourceRegistry")
+        .where("enabled", "==", true)
+        .where("approved", "==", true)
+        .limit(100)
+        .get();
+      sourceDocs = snapshot.docs;
+    }
     const results = [];
 
-    for (let index = 0; index < snapshot.docs.length; index += 5) {
-      const batch = snapshot.docs.slice(index, index + 5);
+    for (let index = 0; index < sourceDocs.length; index += 5) {
+      const batch = sourceDocs.slice(index, index + 5);
       const batchResults = await Promise.all(batch.map(async (doc) => {
         const source = doc.data();
         const result = await checkSource(source);
@@ -131,7 +145,19 @@ exports.runSourceHealthCheck = onCall({ region, timeoutSeconds: 300 }, async (re
   if (!request.auth || request.auth.token.role !== "admin") {
     throw new HttpsError("permission-denied", "Administrator access is required.");
   }
-  return runApprovedSourceHealthChecks("admin");
+  let sourceId = null;
+  if (request.data?.sourceId !== undefined) {
+    if (
+      typeof request.data.sourceId !== "string"
+      || !request.data.sourceId.trim()
+      || request.data.sourceId.length > 500
+      || request.data.sourceId.includes("/")
+    ) {
+      throw new HttpsError("invalid-argument", "The source ID is invalid.");
+    }
+    sourceId = request.data.sourceId.trim();
+  }
+  return runApprovedSourceHealthChecks("admin", sourceId);
 });
 
 exports.setAutomationEnabled = onCall({ region }, async (request) => {
