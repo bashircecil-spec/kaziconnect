@@ -262,6 +262,7 @@ modal.addEventListener("click", (event) => {
 
 document.getElementById("applicationForm").addEventListener("submit", async (event) => {
   event.preventDefault();
+  const applicationForm = event.currentTarget;
   const name = document.getElementById("applicationName").value.trim();
   const organization = document.getElementById("applicationOrganization").value.trim();
   const status = document.getElementById("applicationStatus").value;
@@ -274,7 +275,7 @@ document.getElementById("applicationForm").addEventListener("submit", async (eve
     return;
   }
 
-  const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+  const submitButton = applicationForm.querySelector('button[type="submit"]');
   submitButton.disabled = true;
   try {
     await services.firestoreSdk.addDoc(
@@ -290,7 +291,7 @@ document.getElementById("applicationForm").addEventListener("submit", async (eve
         createdAt: services.firestoreSdk.serverTimestamp()
       }
     );
-    event.currentTarget.reset();
+    applicationForm.reset();
     feedback.textContent = "Application saved to your Firebase account.";
     await loadApplications();
     document.getElementById("applicationStatusNotice").textContent = "Application saved to your Firebase account.";
