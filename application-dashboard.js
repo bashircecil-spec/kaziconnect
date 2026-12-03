@@ -5,6 +5,12 @@ let user = null;
 let applications = [];
 let activeStatus = "All";
 
+const careerCenterLink = document.createElement("a");
+careerCenterLink.className = "dashboard-nav";
+careerCenterLink.href = "index.html?view=career-center";
+careerCenterLink.textContent = "Career centre";
+document.querySelector(".dashboard-sidebar")?.append(careerCenterLink);
+
 function escapeHtml(value) {
   const element = document.createElement("span");
   element.textContent = value ?? "";

@@ -338,3 +338,22 @@ footer { border-top: 1px solid #e9eeea; background: #fbfcfa; }
   .category-card { grid-template-columns: 48px 1fr 20px; }
   .card-arrow { display: block; }
 }
+
+.language-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  font-size: .82rem;
+}
+
+.language-select {
+  min-height: 38px;
+  max-width: 130px;
+  padding: 6px 9px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}

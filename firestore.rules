@@ -90,10 +90,201 @@ service cloud.firestore {
         && resource.data.userId == request.auth.uid
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status', 'applicationDate', 'updatedAt', 'followUpDate'])
+          .hasOnly([
+            'status', 'applicationDate', 'updatedAt', 'followUpDate',
+            'prepChecklist', 'prepNotes'
+          ])
         && (!('followUpDate' in request.resource.data)
           || (request.resource.data.followUpDate is string
-            && request.resource.data.followUpDate.size() <= 10));
+            && request.resource.data.followUpDate.size() <= 10))
+        && (!('prepNotes' in request.resource.data)
+          || (request.resource.data.prepNotes is string
+            && request.resource.data.prepNotes.size() <= 1500))
+        && (!('prepChecklist' in request.resource.data)
+          || (request.resource.data.prepChecklist is map
+            && request.resource.data.prepChecklist.keys().hasOnly([
+              'role', 'cv', 'cover', 'references', 'interview'
+            ])
+            && (!('role' in request.resource.data.prepChecklist)
+              || request.resource.data.prepChecklist.role is bool)
+            && (!('cv' in request.resource.data.prepChecklist)
+              || request.resource.data.prepChecklist.cv is bool)
+            && (!('cover' in request.resource.data.prepChecklist)
+              || request.resource.data.prepChecklist.cover is bool)
+            && (!('references' in request.resource.data.prepChecklist)
+              || request.resource.data.prepChecklist.references is bool)
+            && (!('interview' in request.resource.data.prepChecklist)
+              || request.resource.data.prepChecklist.interview is bool)));
+    }
+
+    match /careerPlans/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'userId', 'targetRole', 'skills', 'updatedAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.targetRole in [
+          'data-analyst', 'software-developer', 'project-coordinator',
+          'customer-service', 'accounting-assistant', 'digital-marketer'
+        ]
+        && request.resource.data.skills is list
+        && request.resource.data.skills.size() <= 30
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isOwner(userId);
+    }
+
+    match /applicationShares/{shareId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid)
+        || (hasRole('employer')
+          && request.auth.token.email == resource.data.recipientEmail);
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.consent == true
+        && request.resource.data.responseStatus == 'pending'
+        && request.resource.data.responseMessage == ''
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'recipientEmail', 'applicantName', 'opportunityName',
+          'organization', 'context', 'consent', 'responseStatus',
+          'responseMessage', 'createdAt'
+        ])
+        && request.resource.data.recipientEmail is string
+        && request.resource.data.recipientEmail.size() <= 254
+        && request.resource.data.applicantName is string
+        && request.resource.data.applicantName.size() <= 100
+        && request.resource.data.opportunityName is string
+        && request.resource.data.opportunityName.size() <= 120
+        && request.resource.data.organization is string
+        && request.resource.data.organization.size() <= 120
+        && request.resource.data.context is string
+        && request.resource.data.context.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+      allow update: if hasRole('employer')
+        && request.auth.token.email == resource.data.recipientEmail
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.recipientEmail == resource.data.recipientEmail
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['responseStatus', 'responseMessage', 'respondedAt'])
+        && request.resource.data.responseStatus in [
+          'pending', 'reviewing', 'interview', 'offer', 'not-selected'
+        ]
+        && request.resource.data.responseMessage is string
+        && request.resource.data.responseMessage.size() <= 500
+        && request.resource.data.respondedAt is timestamp;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /mentorApplications/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.consent == true
+        && request.resource.data.keys().hasOnly([
+          'userId', 'displayName', 'field', 'county', 'expertise',
+          'availability', 'consent', 'status', 'submittedAt', 'updatedAt'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.field is string
+        && request.resource.data.field.size() > 0
+        && request.resource.data.field.size() <= 80
+        && request.resource.data.county is string
+        && request.resource.data.county.size() <= 60
+        && request.resource.data.expertise is list
+        && request.resource.data.expertise.size() <= 12
+        && request.resource.data.availability in ['Monthly', 'Twice a month', 'Weekly']
+        && request.resource.data.submittedAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'reviewedAt', 'reviewedBy'])
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt is timestamp
+        || (isOwner(userId)
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.consent == true
+          && request.resource.data.keys().hasOnly([
+            'userId', 'displayName', 'field', 'county', 'expertise',
+            'availability', 'consent', 'status', 'submittedAt', 'updatedAt'
+          ])
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly([
+              'displayName', 'field', 'county', 'expertise', 'availability',
+              'consent', 'status', 'submittedAt', 'updatedAt'
+            ])
+          && (request.resource.data.status == resource.data.status
+            || (resource.data.status == 'rejected'
+              && request.resource.data.status == 'pending'))
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() > 0
+          && request.resource.data.displayName.size() <= 80
+          && request.resource.data.field is string
+          && request.resource.data.field.size() > 0
+          && request.resource.data.field.size() <= 80
+          && request.resource.data.county is string
+          && request.resource.data.county.size() <= 60
+          && request.resource.data.expertise is list
+          && request.resource.data.expertise.size() <= 12
+          && request.resource.data.availability in ['Monthly', 'Twice a month', 'Weekly']);
+      allow delete: if isAdmin();
+    }
+
+    match /mentorProfiles/{mentorId} {
+      allow read: if isAdmin()
+        || (signedIn()
+          && (resource.data.status == 'approved' || mentorId == request.auth.uid));
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'field', 'county', 'expertise',
+          'availability', 'status', 'approvedAt'
+        ])
+        && request.resource.data.status == 'approved'
+        && request.resource.data.approvedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+
+    match /mentorRequests/{requestId} {
+      allow read: if isAdmin()
+        || (signedIn()
+          && (resource.data.requesterId == request.auth.uid
+            || resource.data.mentorId == request.auth.uid));
+      allow create: if signedIn()
+        && request.resource.data.requesterId == request.auth.uid
+        && request.resource.data.mentorId is string
+        && request.resource.data.mentorId != request.auth.uid
+        && request.resource.data.requestType in ['mentorship', 'referral']
+        && requestId == request.resource.data.mentorId + '_' + request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.responseMessage == ''
+        && request.resource.data.keys().hasOnly([
+          'requesterId', 'mentorId', 'requestType', 'goal', 'message',
+          'status', 'responseMessage', 'createdAt'
+        ])
+        && request.resource.data.goal is string
+        && request.resource.data.goal.size() > 0
+        && request.resource.data.goal.size() <= 100
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+      allow update: if (signedIn()
+          && resource.data.mentorId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'responseMessage', 'respondedAt'])
+          && request.resource.data.status in ['accepted', 'declined']
+          && request.resource.data.responseMessage is string
+          && request.resource.data.responseMessage.size() <= 500
+          && request.resource.data.respondedAt is timestamp)
+        || (signedIn()
+          && resource.data.requesterId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status'])
+          && request.resource.data.status == 'cancelled');
+      allow delete: if isAdmin();
     }
 
     match /reports/{reportId} {

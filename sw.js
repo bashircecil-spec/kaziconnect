@@ -1,4 +1,4 @@
-const CACHE_NAME = "kaziconnect-shell-v7";
+const CACHE_NAME = "kaziconnect-shell-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,12 @@ const APP_SHELL = [
   "./page-router.js",
   "./admin-router.js",
   "./page-templates.js",
+  "./career-center-template.js",
+  "./career-center.css",
+  "./career-center.js",
+  "./career-center-utils.js",
+  "./candidate-profile.js",
+  "./language.js",
   "./script.js",
   "./admin-dashboard.js",
   "./opportunity-catalog.js",

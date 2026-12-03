@@ -1,4 +1,6 @@
 import { pageTemplates } from "./page-templates.js";
+import { careerCenterTemplate } from "./career-center-template.js";
+import { initializeLanguage } from "./language.js";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -44,6 +46,12 @@ const pageRoutes = {
     title: "Opportunity calendar | KaziConnect Kenya",
     stylesheet: "calendar.css",
     scripts: ["calendar.js"]
+  },
+  "career-center": {
+    template: "careerCenter",
+    title: "Career centre | KaziConnect Kenya",
+    stylesheet: "career-center.css",
+    scripts: ["career-center.js"]
   },
   counties: {
     template: "counties",
@@ -176,14 +184,18 @@ if (requestedView && viewAliases[requestedView]) {
 
 if (!requestedView || requestedView === "home") {
   await import("./script.js");
+  initializeLanguage();
 } else {
   const route = pageRoutes[requestedView];
-  if (!route || !pageTemplates[route.template]) {
+  const template = route?.template === "careerCenter"
+    ? careerCenterTemplate
+    : pageTemplates[route?.template];
+  if (!route || !template) {
     document.title = "Page not found | KaziConnect Kenya";
     document.body.innerHTML = '<main class="container"><h1>Page not found</h1><p>This KaziConnect view is unavailable.</p><a href="index.html">Return to opportunities</a></main>';
   } else {
     document.title = route.title;
-    document.body.innerHTML = pageTemplates[route.template];
+    document.body.innerHTML = template;
     document.documentElement.dataset.view = requestedView;
 
     const stylesheet = document.createElement("link");
@@ -191,6 +203,7 @@ if (!requestedView || requestedView === "home") {
     stylesheet.href = route.stylesheet;
     stylesheet.dataset.viewStylesheet = "";
     document.head.append(stylesheet);
+    initializeLanguage();
 
     for (const script of route.scripts) {
       await import(`./${script}`);

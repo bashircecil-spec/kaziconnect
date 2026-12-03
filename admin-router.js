@@ -1,4 +1,5 @@
 import { pageTemplates } from "./page-templates.js";
+import { initializeLanguage } from "./language.js";
 
 const isAutomationView = new URLSearchParams(window.location.search).get("view") === "automation"
   || window.location.pathname.toLowerCase() === "/automation-center.html";
@@ -13,6 +14,7 @@ if (isAutomationView) {
   stylesheet.href = "automation-center.css";
   stylesheet.dataset.viewStylesheet = "";
   document.head.append(stylesheet);
+  initializeLanguage();
 
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
@@ -51,5 +53,6 @@ if (isAutomationView) {
 
   await import("./automation-center.js");
 } else {
+  initializeLanguage();
   await import("./admin-dashboard.js");
 }

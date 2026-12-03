@@ -12,9 +12,11 @@ const requiredViews = [
   "organizations", "stories", "submission", "automation"
 ];
 const { pageTemplates } = await import("../page-templates.js");
+const { careerCenterTemplate } = await import("../career-center-template.js");
 const expectedDirectoryRoutes = [
   "index.html", "#opportunities", "index.html?view=advanced-search",
   "index.html?view=accounts", "index.html?view=applications",
+  "index.html?view=career-center",
   "index.html?view=applications#analytics", "index.html?view=applications#alerts",
   "index.html?view=applications#notifications", "index.html?view=applications#progress",
   "index.html?view=calendar", "index.html?view=counties", "index.html?view=toolkit",
@@ -25,6 +27,9 @@ const expectedDirectoryRoutes = [
 if (htmlFiles.length !== expectedHtmlFiles.length
   || expectedHtmlFiles.some((file) => !htmlFiles.includes(file))) {
   errors.push(`Expected only ${expectedHtmlFiles.join(" and ")}; found ${htmlFiles.join(", ") || "no HTML files"}.`);
+}
+if (!/<main\b/i.test(careerCenterTemplate) || /<script\b/i.test(careerCenterTemplate)) {
+  errors.push("Career centre template must include a main landmark and must not include script tags.");
 }
 
 for (const view of requiredViews) {
